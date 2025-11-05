@@ -14,16 +14,110 @@ export default function Dashboard() {
   const [priceMax, setPriceMax] = useState();
   const [dateRange, setDateRange] = useState(null);
   const [ratingOrder, setRatingOrder] = useState(null);
+  const [listings, setListings] = useState([]);
+  const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [filter, setFilter] = useState('q');
+  const token = localStorage.getItem('token') || null;
 
-  const demo = Array.from({ length: 8 }).map((_, i) => ({
-    id: i + 1,
-    title: `Demo Listing #${i + 1}`,
-    city: ['Sydney', 'Melbourne', 'Brisbane', 'Perth'][i % 4],
-    price: 120 + i * 10,
-    rating: (i % 5) + 0.5,
-    reviews: 12 + i,
-    thumbnail: 'https://via.placeholder.com/320x160?text=AirBrB',
-  }));
+	useEffect(() => {
+		const fetchListings = async () => {
+			setLoading(true);
+			try {
+				const res = await apiCall('listings', 'GET', null, token);
+				const data = Array.isArray(res.listings) ? res.listings : res;
+				const published = data.listings || data;
+				setListings(published);
+			} catch (e) {
+				message.error(e.message || 'Failed to load listings');
+			} finally {
+				setLoading(false);
+			}
+		};
+		fetchListings();
+	}, [token]);
+
+	useEffect(() => {
+		if (!token) return;
+		const fetchBookings = async () => {
+			try {
+				const res = await apiCall('bookings', 'GET', null, token);
+				setBookings(Array.isArray(res.bookings) ? res.bookings : res);
+			} catch (e) {
+			}
+		};
+		fetchBookings();
+	}, [token]);
+	
+	const prioritySet = useMemo(() => {
+		const s = new Set();
+		bookings.forEach(b => {
+			if (b.status === 'accepted') s.add(b.listingId);
+		});
+		return s;
+	}, [bookings]);
+
+	const filtered = useMemo(() => {
+		let arr = [...listings];
+
+		if (filter === 'q' && q.trim()) {
+			const words = q.trim().toLowerCase().split(/\s+/);
+			arr = arr.filter(l => {
+				const title = (l.title || '').toLowerCase();
+				const city  = (l.address?.city || l.city || '').toLowerCase();
+				return words.every(w => title.includes(w) || city.includes(w));
+			});
+		}
+
+		if (filter === 'beds') {
+			arr = arr.filter(l => {
+				const beds = Number(l.bedrooms ?? l.metadata?.bedrooms ?? 0);
+				if (bedMin && beds < bedMin) return false;
+				if (bedMax && beds > bedMax) return false;
+				return true;
+			});
+		}
+
+		if (filter === 'price') {
+			arr = arr.filter(l => {
+				const price = Number(l.price ?? l.metadata?.price ?? 0);
+				if (priceMin && price < priceMin) return false;
+				if (priceMax && price > priceMax) return false;
+				return true;
+			});
+		}
+
+		if (filter === 'date' && dateRange?.length === 2) {
+			const [start, end] = dateRange;
+			const s = start?.startOf('day').valueOf();
+			const e = end?.endOf('day').valueOf();
+			arr = arr.filter(l =>
+				(l.availability || []).some(r => {
+					const rs = new Date(r.start).getTime();
+					const re = new Date(r.end).getTime();
+					return rs <= s && re >= e;
+				})
+			);
+		}
+
+		if (filter === 'rating' && ratingOrder) {
+			arr.sort((a, b) => {
+				const ra = Number(a.rating ?? a.avgRating ?? 0);
+				const rb = Number(b.rating ?? b.avgRating ?? 0);
+				return ratingOrder === 'desc' ? rb - ra : ra - rb;
+			});
+			return arr;
+		}
+
+		arr.sort((a, b) => {
+			const pa = prioritySet.has(a.id) ? 1 : 0;
+			const pb = prioritySet.has(b.id) ? 1 : 0;
+			if (pa !== pb) return pb - pa;
+			return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+		});
+
+		return arr;
+	}, [listings, q, bedMin, bedMax, priceMin, priceMax, dateRange, ratingOrder, filter, prioritySet]);
 
   const reset = () => {
     setQ(''); setBedMin(); setBedMax();
@@ -42,7 +136,7 @@ export default function Dashboard() {
             placeholder="Search by title or city"
             value={q}
             onChange={e => setQ(e.target.value)}
-            onSearch={() => {}}
+            onSearch={() => setFilter('q')}
             enterButton="Search"
           />
 
@@ -54,7 +148,7 @@ export default function Dashboard() {
                        onChange={e => setBedMin(Number(e.target.value))}/>
                 <Input type="number" placeholder="max" value={bedMax}
                        onChange={e => setBedMax(Number(e.target.value))}/>
-                <Button onClick={() => {}}>Search</Button>
+                <Button onClick={() => setFilter('beds')}>Search</Button>
               </Space>
             </Col>
             <Col span={12}>
@@ -64,7 +158,7 @@ export default function Dashboard() {
                        onChange={e => setPriceMin(Number(e.target.value))}/>
                 <Input type="number" placeholder="max" value={priceMax}
                        onChange={e => setPriceMax(Number(e.target.value))}/>
-                <Button onClick={() => {}}>Search</Button>
+                <Button onClick={() => setFilter('price')}>Search</Button>
               </Space>
             </Col>
           </Row>
@@ -74,7 +168,7 @@ export default function Dashboard() {
               <label>Date range</label>
               <Space>
                 <RangePicker onChange={setDateRange} />
-                <Button onClick={() => {}}>Search</Button>
+                <Button onClick={() => setFilter('date')}>Search</Button>
               </Space>
             </Col>
             <Col span={12}>
@@ -91,7 +185,7 @@ export default function Dashboard() {
                     { value: 'asc',  label: 'Lowest  → Highest' },
                   ]}
                 />
-                <Button onClick={() => {}}>Search</Button>
+               <Button onClick={() => setFilter('rating')}>Search</Button>
               </Space>
             </Col>
           </Row>
@@ -101,10 +195,10 @@ export default function Dashboard() {
       </Card>
 
       <Row gutter={[16, 16]}>
-        {demo.length === 0 && (
-          <Col span={24}><Empty description="No listings available" /></Col>
-        )}
-        {demo.map(item => (
+				{filtered.length === 0 && !loading && (
+					<Col span={24}><Empty description="No listings available" /></Col>
+				)}
+        {filtered.map(item => (
           <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
             <Card
               hoverable
