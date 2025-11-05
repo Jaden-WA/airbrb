@@ -32,3 +32,10 @@
   margin-top: 8px;
   font-weight: 600;
 }
+.dashboard-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+}
+.auth-bar { font-size:14px; }

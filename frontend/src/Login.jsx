@@ -2,9 +2,11 @@ import React from 'react';
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { Button, Checkbox, Form, Input, Flex ,message} from 'antd';
 import { apiCall } from './api/api.js';
+import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
   const [form] = Form.useForm();
+  const navigate = useNavigate();
   
    const onFinish = async (values) => {
     try {
@@ -13,7 +15,10 @@ export default function Login() {
         password: values.password,
       });
       message.success('Logged in successfully!');
+      localStorage.setItem('token', data.token);           
+      localStorage.setItem('userEmail', values.email.trim());
       console.log('Response:', data);
+      navigate('/');
     } catch (err) {
       message.error(err.message || 'Login failed');
     }

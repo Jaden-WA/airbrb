@@ -2,10 +2,12 @@ import React from 'react';
 import { Form, Input, Button, message } from 'antd';
 import './styles/register.css';   
 import { apiCall } from './api/api.js';
+import { useNavigate } from 'react-router-dom';
 
 export default function Register() {
   // Create form instance
   const [form] = Form.useForm();
+  const navigate = useNavigate();
   const onFinish = async (values) => {
     try {
       const data = await apiCall('user/auth/register', 'POST', {
@@ -15,6 +17,7 @@ export default function Register() {
       });
       message.success('Registered successfully!');
       console.log('Response:', data);
+      navigate('/');
     } catch (err) {
       message.error(err.message || 'Registration failed');
     }

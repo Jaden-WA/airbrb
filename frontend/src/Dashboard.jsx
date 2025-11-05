@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Input, DatePicker, Select, Button, Row, Col, Card, Rate, Empty, Space, message } from 'antd';
 import { apiCall } from './api/api.js';
 import './styles/dashboard.css';
+import { useNavigate } from 'react-router-dom';
 
 const { RangePicker } = DatePicker;
 const { Search } = Input;
@@ -19,6 +20,38 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('q');
   const token = localStorage.getItem('token') || null;
+  const userEmail = localStorage.getItem('userEmail') || '';
+	const navigate = useNavigate();
+
+	const onLogout = async () => {
+    try {
+      await apiCall('user/auth/logout', 'POST', null, token);
+    } catch (e) {
+			
+    } finally {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userName');
+      localStorage.removeItem('userEmail');
+      message.success('Logged out');
+      navigate('/');          
+    }
+  };
+
+  const AuthBar = () => (
+    <div className="auth-bar">
+      {token ? (
+        <Space>
+          <span>Hi, {userEmail}</span>
+          <Button onClick={onLogout}>Logout</Button>
+        </Space>
+      ) : (
+        <Space>
+          <span>Not Logged IN</span>
+          <Button type="primary" onClick={() => navigate('/login')}>Login</Button>
+        </Space>
+      )}
+    </div>
+  );
 
 	useEffect(() => {
 		const fetchListings = async () => {
@@ -127,7 +160,10 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard-container">
-      <h2 className="dashboard-title">Explore stays</h2>
+			<div className="dashboard-header">
+        <h2 className="dashboard-title">Explore stays</h2>
+        <AuthBar />
+      </div>
 
       <Card className="dashboard-filter">
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
