@@ -1,20 +1,33 @@
 import React from 'react';
 import { Form, Input, Button, message } from 'antd';
 import './styles/register.css';   
+import { apiCall } from './api/api.js';
 
 export default function Register() {
+  // Create form instance
   const [form] = Form.useForm();
+  const onFinish = async (values) => {
+    try {
+      const data = await apiCall('user/auth/register', 'POST', {
+        email: values.email,
+        name: values.name,
+        password: values.password,
+      });
+      message.success('Registered successfully!');
+      console.log('Response:', data);
+    } catch (err) {
+      message.error(err.message || 'Registration failed');
+    }
+  };
 
   return (
     <div className="register-container">
       <h2 className="register-title">Register</h2>
-
-      <Form
-        form={form}
-        layout="vertical"
-        name="register"
-        onFinish={() => message.success('Form submitted')}
-      >
+      {/* Ant Design form: 
+          - form={form} binds the form instance
+          - onFinish runs after successful validation
+          - layout="vertical" puts label above input */}
+      <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
           label="Name"
           name="name"

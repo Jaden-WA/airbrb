@@ -1,10 +1,23 @@
 import React from 'react';
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { Button, Checkbox, Form, Input, Flex } from 'antd';
+import { Button, Checkbox, Form, Input, Flex ,message} from 'antd';
+import { apiCall } from './api/api.js';
 
 export default function Login() {
-  const onFinish = values => {
-    console.log('Received values of form: ', values);
+  const [form] = Form.useForm();
+  
+   const onFinish = async (values) => {
+    try {
+      const data = await apiCall('user/auth/login', 'POST', {
+        email: values.email,
+        password: values.password,
+      });
+      message.success('Logged in successfully!');
+      console.log('Response:', data);
+    } catch (err) {
+      message.error(err.message || 'Login failed');
+    }
+
   };
 
   return (
@@ -12,13 +25,14 @@ export default function Login() {
       name="login"
       initialValues={{ remember: true }}
       style={{ maxWidth: 360 }}
+      form={form}
       onFinish={onFinish}
     >
       <Form.Item
-        name="username"
-        rules={[{ required: true, message: 'Please input your Username!' }]}
+        name="email"
+        rules={[{ required: true, message: 'Please input your Email!' }]}
       >
-        <Input prefix={<UserOutlined />} placeholder="Username" />
+        <Input prefix={<UserOutlined />} placeholder="Email" />
       </Form.Item>
       <Form.Item
         name="password"
