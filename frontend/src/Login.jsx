@@ -15,7 +15,11 @@ export default function Login() {
         password: values.password,
       });
       message.success('Logged in successfully!');
-      localStorage.setItem('token', data.token);           
+      const bearer = data.token?.startsWith('Bearer ')
+        ? data.token
+        : `Bearer ${data.token}`;
+
+      localStorage.setItem('token', bearer);           
       localStorage.setItem('userEmail', values.email.trim());
       console.log('Response:', data);
       navigate('/');

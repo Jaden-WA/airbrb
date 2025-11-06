@@ -1,40 +1,15 @@
-import { useMemo } from 'react';
-import { Button, Card, Space, Tag } from 'antd';
+import { useMemo, useState, useEffect} from 'react';
+import { Button, Card, Space, Tag, Tooltip, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
+import { apiCall } from './api/api';
 import './styles/hostedlisting.css';
 
 export default function HostedListing() {
   const navigate = useNavigate();
+  const token = localStorage.getItem('token') || null;
   const me = localStorage.getItem('userEmail') || '';
-
-  const demo = useMemo(() => ([
-    {
-      id: 101,
-      title: 'Cozy Studio',
-      type: 'Studio',
-      beds: 1,
-      bathrooms: 1,
-      price: 95,
-      thumbnail: 'https://placehold.co/320x180?text=Studio',
-      reviews: 8,
-      rating: 4,
-      owner: me,
-      youtube: ''
-    },
-    {
-      id: 102,
-      title: 'Family House',
-      type: 'House',
-      beds: 4,
-      bathrooms: 2,
-      price: 220,
-      thumbnail: 'https://placehold.co/320x180?text=House',
-      reviews: 23,
-      rating: 5,
-      owner: me,
-      youtube: ''
-    },
-  ]), [me]);
+  const [loading, setLoading] = useState(false);
+  const [mine, setMine] = useState([]);
 
   const ratingSvg = (avg = 0) => (
     <svg width="70" height="14" aria-label={`rating ${avg}`}>
@@ -51,31 +26,85 @@ export default function HostedListing() {
       ))}
     </svg>
   );
+  const listForUI = useMemo(() => {
+    return mine.map((d) => {
+      const reviews = Array.isArray(d.reviews) ? d.reviews : [];
+      const rating =
+        reviews.length > 0
+          ? reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviews.length
+          : 0;
+      const beds = d.metadata?.beds ?? d.metadata?.bedCount ?? 0;
+      const bathrooms = d.metadata?.bathrooms ?? 0;
+      const type = d.metadata?.type || d.type || 'Unknown';
+      return {
+        id: d.id,
+        title: d.title,
+        type,
+        beds,
+        bathrooms,
+        price: d.price ?? 0,
+        thumbnail: d.thumbnail,
+        youtube: d.metadata?.youtube || d.youtube || '',
+        reviewsCount: reviews.length,
+        rating,
+        published: !!d.published,
+      };
+    });
+  }, [mine]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadMine() {
+      try {
+        setLoading(true);
+        // get all listing IDs
+        const meta = await apiCall('listings', 'GET', null, token);
+        const ids = Array.isArray(meta?.listings) ? meta.listings.map((x) => x.id) : [];
+
+        // fetch details in parallel
+        const detailPromises = ids.map((id) => apiCall(`listings/${id}`, 'GET', null, token));
+        const detailsResp = await Promise.allSettled(detailPromises);
+        const details = detailsResp
+          .filter((r) => r.status === 'fulfilled')
+          .map((r) => r.value?.listing || r.value)
+          .filter((d) => d && (d.owner === me)); // only keep my listings
+
+        if (!cancelled) setMine(details);
+      } catch (e) {
+        message.error(e.message || 'Failed to load listings');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    loadMine();
+    return () => { cancelled = true; };
+  }, [me, token]);
+
 
   return (
     <div className="page">
       <div className="bar">
         <h2>My Hosted Listings</h2>
-        <Button type="primary" onClick={() => navigate('/host/new')}>
-          Create New
-        </Button>
+        <Button type="primary" onClick={() => navigate('/host/new')}>Create New</Button>
       </div>
 
       <div className="grid">
-        {demo.map(l => (
+        {listForUI.map((l) => (
           <Card
             key={l.id}
             className="card"
+            loading={loading}
             cover={
               l.youtube
                 ? <iframe className="thumb" src={l.youtube} title="YouTube" allow="autoplay; encrypted-media" />
                 : <img className="thumb" src={l.thumbnail} alt={l.title} />
             }
             actions={[
-              <Button type="link" onClick={() => navigate(`/host/${l.id}`)}>Edit</Button>,
-              <Button type="link" danger>Delete</Button>,
-              <Button>Publish</Button>,
-              <Button>Unpublish</Button>,
+              <Button type="link" onClick={() => navigate(`/host/${l.id}`)} key="edit">Edit</Button>,
+              <Button type="link" danger onClick={() => onDelete(l.id)} key="del">Delete</Button>,
+              l.published
+                ? <Button onClick={() => onUnpublish(l.id)} key="unpub">Unpublish</Button>
+                : <Button onClick={() => onPublish(l.id)} key="pub">Publish</Button>,
             ]}
           >
             <Space direction="vertical" size={6}>
@@ -85,9 +114,10 @@ export default function HostedListing() {
                 <span>{l.beds} beds · {l.bathrooms} baths</span>
               </div>
               <div className="row">
-                {ratingSvg(l.rating)} <span className="reviews">{l.reviews} reviews</span>
+                <ratingSvg avg={l.rating} />
+                <span className="reviews">{l.reviewsCount} reviews</span>
               </div>
-              <div className="price">${l.price} / night</div>
+              <div className="price">${l.price} / night {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}</div>
             </Space>
           </Card>
         ))}
