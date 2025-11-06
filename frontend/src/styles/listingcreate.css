@@ -1,0 +1,39 @@
+.form-page {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.button-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.thumb-uploader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thumb-url-hint {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.thumb-preview-wrap {
+  margin-top: 8px;
+  max-width: 320px;
+}
+
+.thumb-preview {
+  width: 100%;
+  height: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: block;
+}
