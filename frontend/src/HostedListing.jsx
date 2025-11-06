@@ -80,6 +80,43 @@ export default function HostedListing() {
     return () => { cancelled = true; };
   }, [me, token]);
 
+  const onDelete = (id) => {
+    Modal.confirm({
+      title: 'Delete this listing?',
+      okText: 'Delete',
+      okButtonProps: { danger: true },
+      onOk: async () => {
+        try {
+          await apiCall(`listings/${id}`, 'DELETE', null, token);
+          setMine((prev) => prev.filter((x) => x.id !== id));
+          message.success('Deleted');
+        } catch (e) {
+          message.error(e.message || 'Delete failed');
+        }
+      },
+    });
+  };
+
+  const onPublish = async (id, availability = [{ start: '2099-01-01', end: '2099-01-31' }]) => {
+    try {
+      await apiCall(`listings/publish/${id}`, 'PUT', { availability }, token);
+      setMine((prev) => prev.map((x) => (x.id === id ? { ...x, published: true } : x)));
+      message.success('Published');
+    } catch (e) {
+      message.error(e.message || 'Publish failed');
+    }
+  };
+
+  const onUnpublish = async (id) => {
+    try {
+      await apiCall(`listings/unpublish/${id}`, 'PUT', {}, token);
+      setMine((prev) => prev.map((x) => (x.id === id ? { ...x, published: false } : x)));
+      message.success('Unpublished');
+    } catch (e) {
+      message.error(e.message || 'Unpublish failed');
+    }
+  };
+
 
   return (
     <div className="page">
