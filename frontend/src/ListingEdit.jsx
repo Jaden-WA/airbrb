@@ -10,6 +10,18 @@ export default function ListingEdit() {
   const navigate = useNavigate();
   const [preview, setPreview] = useState('');
 
+    const handleUpload = (file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const base64 = reader.result;
+      form.setFieldsValue({ thumbnail: base64 });
+      setPreview(base64);
+      message.success('Thumbnail attached');
+    };
+    reader.readAsDataURL(file);
+    return false;
+  };
+
   const safeParseBedrooms = (t) => {
     try { const v = JSON.parse(t || '[]'); return Array.isArray(v) ? v : []; }
     catch { return []; }

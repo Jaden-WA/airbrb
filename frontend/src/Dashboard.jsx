@@ -162,6 +162,15 @@ export default function Dashboard() {
     <div className="dashboard-container">
 			<div className="dashboard-header">
         <h2 className="dashboard-title">Explore stays</h2>
+        {token && (
+          <Button
+            type="primary"
+            onClick={() => navigate('/host')}
+            style={{ marginLeft: 'auto', marginTop: '10px' }}
+          >
+            Go to My Hosted Listings
+          </Button>
+        )}
         <AuthBar />
       </div>
 
