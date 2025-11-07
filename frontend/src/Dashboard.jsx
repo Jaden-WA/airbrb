@@ -156,6 +156,7 @@ export default function Dashboard() {
     setQ(''); setBedMin(); setBedMax();
     setPriceMin(); setPriceMax();
     setDateRange(null); setRatingOrder(null);
+    localStorage.removeItem('searchRange');
   };
 
   return (
@@ -246,17 +247,21 @@ export default function Dashboard() {
         {filtered.map(item => (
           <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
             <Card
+              key={item.id}
+              className="listing-card"
               hoverable
               cover={
-                <div className="dashboard-cover">
-                  <img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    className="dashboard-img"
-                  />
-                </div>
+                item.thumbnail && (
+                  <img src={item.thumbnail} alt={item.title} className="listing-thumb" />
+                )
               }
-              onClick={() => window.location.assign(`/listing/${item.id}`)}
+              onClick={() => {
+                if (item.id != null) {
+                  navigate(`/listing/${item.id}`);
+                } else {
+                  message.error('This listing has no valid ID');
+                }
+              }}
             >
               <Card.Meta title={item.title} description={item.city} />
               <div className="dashboard-rating">

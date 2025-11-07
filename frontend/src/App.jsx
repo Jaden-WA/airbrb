@@ -5,6 +5,7 @@ import Dashboard from './Dashboard.jsx';
 import HostedListings from './HostedListing.jsx';
 import ListingCreate from './ListingCreate.jsx';
 import ListingEdit from './ListingEdit.jsx';
+import ListingView from './ListingView.jsx';
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/host" element={<HostedListings />} />
         <Route path="/host/new" element={<ListingCreate />} />
         <Route path="/host/:id" element={<ListingEdit />} />
+        <Route path="/listing/:id" element={<ListingView />} />
       </Routes>
     </BrowserRouter>
   );
