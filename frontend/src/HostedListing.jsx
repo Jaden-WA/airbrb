@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect} from 'react';
-import { Button, Card, Space, Tag, Tooltip, message } from 'antd';
+import { Button, Card, Space, Tag, Modal, message } from 'antd'; 
 import { useNavigate } from 'react-router-dom';
 import { apiCall } from './api/api';
 import './styles/hostedlisting.css';
@@ -57,17 +57,21 @@ export default function HostedListing() {
     async function loadMine() {
       try {
         setLoading(true);
-        // get all listing IDs
         const meta = await apiCall('listings', 'GET', null, token);
-        const ids = Array.isArray(meta?.listings) ? meta.listings.map((x) => x.id) : [];
+        const metas = Array.isArray(meta?.listings) ? meta.listings : [];
 
-        // fetch details in parallel
-        const detailPromises = ids.map((id) => apiCall(`listings/${id}`, 'GET', null, token));
-        const detailsResp = await Promise.allSettled(detailPromises);
-        const details = detailsResp
-          .filter((r) => r.status === 'fulfilled')
-          .map((r) => r.value?.listing || r.value)
-          .filter((d) => d && (d.owner === me)); // only keep my listings
+        const detailPromises = metas.map((m) =>
+          apiCall(`listings/${m.id}`, 'GET', null, token)
+            .then((res) => {
+              const raw = res?.listing || res || {};
+              return { ...raw, id: m.id };   
+            })
+            .catch(() => null)
+        );
+
+        const details = (await Promise.all(detailPromises))
+          .filter(Boolean)
+          .filter((d) => d.owner === me);   
 
         if (!cancelled) setMine(details);
       } catch (e) {
@@ -100,7 +104,11 @@ export default function HostedListing() {
   const onPublish = async (id, availability = [{ start: '2099-01-01', end: '2099-01-31' }]) => {
     try {
       await apiCall(`listings/publish/${id}`, 'PUT', { availability }, token);
-      setMine((prev) => prev.map((x) => (x.id === id ? { ...x, published: true } : x)));
+      setMine((prev) =>
+        prev.map((x) =>
+          (x.id ?? x.listingId ?? x._id) === id ? { ...x, published: true } : x
+        )
+      );
       message.success('Published');
     } catch (e) {
       message.error(e.message || 'Publish failed');
@@ -110,13 +118,16 @@ export default function HostedListing() {
   const onUnpublish = async (id) => {
     try {
       await apiCall(`listings/unpublish/${id}`, 'PUT', {}, token);
-      setMine((prev) => prev.map((x) => (x.id === id ? { ...x, published: false } : x)));
+      setMine((prev) =>
+        prev.map((x) =>
+          (x.id ?? x.listingId ?? x._id) === id ? { ...x, published: false } : x
+        )
+      );
       message.success('Unpublished');
     } catch (e) {
       message.error(e.message || 'Unpublish failed');
     }
   };
-
 
   return (
     <div className="page">
@@ -137,8 +148,21 @@ export default function HostedListing() {
                 : <img className="thumb" src={l.thumbnail} alt={l.title} />
             }
             actions={[
-              <Button type="link" onClick={() => navigate(`/host/${l.id}`)} key="edit">Edit</Button>,
-              <Button type="link" danger onClick={() => onDelete(l.id)} key="del">Delete</Button>,
+              <Button type="link"
+                onClick={() => {
+                  if (l.id != null) {
+                    navigate(`/host/${l.id}`); 
+                  } else {
+                    message.error('This listing has no valid ID');
+                  }
+                }}
+                key="edit"
+              >
+                Edit
+              </Button>,
+              <Button type="link" danger onClick={() => onDelete(l.id)} key="del">
+                Delete
+              </Button>,
               l.published
                 ? <Button onClick={() => onUnpublish(l.id)} key="unpub">Unpublish</Button>
                 : <Button onClick={() => onPublish(l.id)} key="pub">Publish</Button>,
@@ -151,10 +175,12 @@ export default function HostedListing() {
                 <span>{l.beds} beds · {l.bathrooms} baths</span>
               </div>
               <div className="row">
-                <ratingSvg avg={l.rating} />
+                {ratingSvg(l.rating)}
                 <span className="reviews">{l.reviewsCount} reviews</span>
               </div>
-              <div className="price">${l.price} / night {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}</div>
+              <div className="price">
+                ${l.price} / night {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}
+              </div>
             </Space>
           </Card>
         ))}
