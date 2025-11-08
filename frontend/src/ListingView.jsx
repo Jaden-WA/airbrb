@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, Space, Tag, Rate, Spin, Button, message } from 'antd';
+import { Card, Space, Tag, Rate, Spin, Button, message, DatePicker } from 'antd';
 import { apiCall } from './api/api';
 
 export default function ListingView() {
+	const { RangePicker } = DatePicker;
   const { id } = useParams();
   const navigate = useNavigate();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
+	const [bookings, setBookings] = useState([]);
+	const [bookingRange, setBookingRange] = useState(null);
+	const [bookingLoading, setBookingLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +42,66 @@ export default function ListingView() {
       cancelled = true;
     };
   }, [id]);
+
+const handleBook = async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    message.warning('Please login first');
+    navigate('/login');
+    return;
+  }
+
+  if (!bookingRange || bookingRange.length !== 2) {
+    message.warning('Please select start and end dates');
+    return;
+  }
+
+  const [startRaw, endRaw] = bookingRange;
+  const startDate = new Date(startRaw);
+  const endDate = new Date(endRaw);
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  startDate.setHours(0, 0, 0, 0);
+  endDate.setHours(0, 0, 0, 0);
+
+  if (startDate < today) {
+    message.error('Start date cannot be in the past');
+    return;
+  }
+  if (endDate <= startDate) {
+    message.error('End date must be after start date');
+    return;
+  }
+
+  const oneDay = 24 * 60 * 60 * 1000;
+  const nights = Math.round((endDate - startDate) / oneDay);
+  const nightlyPrice = Number(detail.price);
+  const totalPrice = nightlyPrice * nights;
+
+  try {
+    setBookingLoading(true);
+    await apiCall(
+      `bookings/new/${id}`,
+      'POST',
+      {
+        dateRange: {
+          start: startDate.toISOString(),
+          end: endDate.toISOString(),
+        },
+        totalPrice,
+      },
+      token
+    );
+
+    message.success(`Booking created! Total: $${totalPrice}`);
+    setBookingRange([]);
+  } catch (e) {
+    message.error(e.message || 'Booking failed');
+  } finally {
+    setBookingLoading(false);
+  }
+};
 
   if (loading || !detail) {
     return (
@@ -136,6 +200,24 @@ export default function ListingView() {
             </div>
           )}
         </Space>
+				{localStorage.getItem('token') && (
+				<div style={{ marginTop: 24 }}>
+					<h3>Make a booking</h3>
+					<Space>
+						<RangePicker
+							value={bookingRange}
+							onChange={(values) => setBookingRange(values || [])}
+						/>
+						<Button
+							type="primary"
+							loading={bookingLoading}
+							onClick={handleBook}
+						>
+							Book
+						</Button>
+					</Space>
+				</div>
+			)}
       </Card>
     </div>
   );
