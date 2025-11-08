@@ -214,7 +214,30 @@ export default function Dashboard() {
               <label>Date range</label>
               <Space>
                 <RangePicker onChange={setDateRange} />
-                <Button onClick={() => setFilter('date')}>Search</Button>
+                <Button
+                onClick={() => {
+                  if (!dateRange || dateRange.length !== 2) {
+                    message.warning('Please select a date range');
+                    return;
+                  }
+                  const [start, end] = dateRange;
+                  if (!start || !end) {
+                    message.warning('Please select a date range');
+                    return;
+                  }
+                  localStorage.setItem(
+                    'searchRange',
+                    JSON.stringify({
+                      start: start.toISOString(),
+                      end: end.toISOString(),
+                    })
+                  );
+
+                  setFilter('date');
+                }}
+              >
+                Search
+              </Button>
               </Space>
             </Col>
             <Col span={12}>
