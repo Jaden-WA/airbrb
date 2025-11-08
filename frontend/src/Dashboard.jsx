@@ -53,22 +53,35 @@ export default function Dashboard() {
     </div>
   );
 
-	useEffect(() => {
-		const fetchListings = async () => {
-			setLoading(true);
-			try {
-				const res = await apiCall('listings', 'GET', null, token);
-				const data = Array.isArray(res.listings) ? res.listings : res;
-				const published = data.listings || data;
-				setListings(published);
-			} catch (e) {
-				message.error(e.message || 'Failed to load listings');
-			} finally {
-				setLoading(false);
-			}
-		};
-		fetchListings();
-	}, [token]);
+  useEffect(() => {
+    const fetchListings = async () => {
+      setLoading(true);
+      try {
+        const res = await apiCall('listings', 'GET', null, token);
+        const data = Array.isArray(res.listings) ? res.listings : res;
+        const baseListings = data.listings || data;
+
+        const detailPromises = baseListings.map(async (l) => {
+          try {
+            const detail = await apiCall(`listings/${l.id}`, 'GET', null, token);
+            const full = detail.listing || detail;
+            return { ...l, ...full, id: l.id };
+          } catch {
+            return l; // return listing without details if failed to fetch
+          }
+        });
+
+        const published = await Promise.all(detailPromises);
+        setListings(published);
+      } catch (e) {
+        message.error(e.message || 'Failed to load listings');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchListings();
+  }, [token]);
 
 	useEffect(() => {
 		if (!token) return;
@@ -120,18 +133,23 @@ export default function Dashboard() {
 			});
 		}
 
-		if (filter === 'date' && dateRange?.length === 2) {
-			const [start, end] = dateRange;
-			const s = start?.startOf('day').valueOf();
-			const e = end?.endOf('day').valueOf();
-			arr = arr.filter(l =>
-				(l.availability || []).some(r => {
-					const rs = new Date(r.start).getTime();
-					const re = new Date(r.end).getTime();
-					return rs <= s && re >= e;
-				})
-			);
-		}
+    if (filter === 'date' && dateRange?.length === 2) {
+      const [start, end] = dateRange;
+      const s = start.startOf('day').valueOf();
+      const e = end.startOf('day').valueOf();
+
+      arr = arr.filter((l) => {
+        console.log('🔍 Listing:', l.title, l.availability);
+        return (l.availability || []).some((r) => {
+          if (!r.start || !r.end) return false;
+
+          const rs = new Date(r.start).getTime();
+          const re = new Date(r.end).getTime();
+
+          return rs <= s && re >= e;
+        });
+      });
+    }
 
 		if (filter === 'rating' && ratingOrder) {
 			arr.sort((a, b) => {

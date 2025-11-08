@@ -69,22 +69,32 @@ export default function ListingEdit() {
       return;
     }
 
-    const payload = {
-      title: (values.title || '').trim(),
-      address: (values.address || '').trim(),
-      price: Number(values.price) || 0,
-      thumbnail: values.thumbnail || '',
-      metadata: {
-        type: values.type || '',
-        bathrooms: Number(values.bathrooms) || 0,
-        beds: Number(values.beds) || 0,
-        bedrooms: safeParseBedrooms(values.bedrooms),
-        amenities: parseAmenities(values.amenities),
-        youtube: values.youtube || '',
-        images: [],
-      },
-    };
+  const oldAvailability = form.getFieldValue('availability') || [];
 
+  const payload = {
+    title: (values.title || '').trim(),
+    address: (values.address || '').trim(),
+    price: Number(values.price) || 0,
+    thumbnail: values.thumbnail || '',
+    availability: oldAvailability.length
+      ? oldAvailability
+      : [
+          {
+            start: new Date().toISOString(),
+            end: new Date(new Date().getFullYear() + 3, 11, 31).toISOString(),
+          },
+        ],
+    metadata: {
+      type: values.type || '',
+      bathrooms: Number(values.bathrooms) || 0,
+      beds: Number(values.beds) || 0,
+      bedrooms: safeParseBedrooms(values.bedrooms),
+      amenities: parseAmenities(values.amenities),
+      youtube: values.youtube || '',
+      images: [],
+    },
+  };
+  
     if (!payload.title) {
       message.error('Title is required');
       return;

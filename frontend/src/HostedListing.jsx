@@ -1,15 +1,20 @@
 import { useMemo, useState, useEffect} from 'react';
-import { Button, Card, Space, Tag, Modal, message } from 'antd'; 
+import { Button, Card, Space, Tag, Modal, message, DatePicker } from 'antd'; 
 import { useNavigate } from 'react-router-dom';
 import { apiCall } from './api/api';
 import './styles/hostedlisting.css';
 
 export default function HostedListing() {
+  const { RangePicker } = DatePicker;
   const navigate = useNavigate();
   const token = localStorage.getItem('token') || null;
   const me = localStorage.getItem('userEmail') || '';
   const [loading, setLoading] = useState(false);
   const [mine, setMine] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedListing, setSelectedListing] = useState(null);
+  const [availabilityRanges, setAvailabilityRanges] = useState([]);
+  const [currentRange, setCurrentRange] = useState([]);
 
   const ratingSvg = (avg = 0) => (
     <svg width="70" height="14" aria-label={`rating ${avg}`}>
@@ -101,15 +106,35 @@ export default function HostedListing() {
     });
   };
 
-  const onPublish = async (id, availability = [{ start: '2099-01-01', end: '2099-01-31' }]) => {
+  const onPublish = async (id, ranges) => {
     try {
-      await apiCall(`listings/publish/${id}`, 'PUT', { availability }, token);
+      let availability = Array.isArray(ranges) ? ranges : [];
+
+      if (availability.length === 0) {
+        const now = new Date();
+        availability = [
+          {
+            start: now.toISOString(),
+            end: new Date(now.getFullYear() + 3, 11, 31).toISOString(),
+          },
+        ];
+      }
+
+      await apiCall(
+        `listings/publish/${id}`,
+        'PUT',
+        { availability },
+        token
+      );
       setMine((prev) =>
         prev.map((x) =>
-          (x.id ?? x.listingId ?? x._id) === id ? { ...x, published: true } : x
+          (x.id ?? x.listingId ?? x._id) === id
+            ? { ...x, published: true, availability }
+            : x
         )
       );
-      message.success('Published');
+
+      message.success('Listing published successfully');
     } catch (e) {
       message.error(e.message || 'Publish failed');
     }
@@ -165,7 +190,17 @@ export default function HostedListing() {
               </Button>,
               l.published
                 ? <Button onClick={() => onUnpublish(l.id)} key="unpub">Unpublish</Button>
-                : <Button onClick={() => onPublish(l.id)} key="pub">Publish</Button>,
+                : <Button
+                    type="primary"
+                    onClick={() => {
+                      setSelectedListing(l);
+                      setShowModal(true);
+                      setAvailabilityRanges([]);
+                      setCurrentRange([]);
+                    }}
+                  >
+                    Publish
+                  </Button>,
             ]}
           >
             <Space direction="vertical" size={6}>
@@ -184,6 +219,67 @@ export default function HostedListing() {
             </Space>
           </Card>
         ))}
+
+        <Modal
+          title="Set Availability before publishing"
+          open={showModal}
+          onCancel={() => {
+            setShowModal(false);
+            setSelectedListing(null);
+            setAvailabilityRanges([]);
+            setCurrentRange([]);
+          }}
+          onOk={async () => {
+            if (!selectedListing) return;
+            if (availabilityRanges.length === 0) {
+              message.warning('Please add at least one availability range');
+              return;
+            }
+            try {
+              await onPublish(selectedListing.id, availabilityRanges);
+              setShowModal(false);
+              setSelectedListing(null);
+            } catch (e) {
+              message.error(e.message || 'Failed to publish');
+            }
+          }}
+        >
+          <Space direction="vertical">
+            <Space>
+              <RangePicker
+                value={currentRange}
+                onChange={(values) => setCurrentRange(values || [])}
+              />
+              <Button
+                onClick={() => {
+                  if (!currentRange || currentRange.length !== 2) {
+                    message.warning('Please select start and end dates');
+                    return;
+                  }
+                  const [start, end] = currentRange;
+                  const newRange = {
+                    start: start.toISOString(),
+                    end: end.toISOString(),
+                  };
+                  setAvailabilityRanges((prev) => [...prev, newRange]);
+                  setCurrentRange([]);
+                }}
+              >
+                Add Range
+              </Button>
+            </Space>
+
+            {availabilityRanges.length > 0 && (
+              <ul>
+                {availabilityRanges.map((r, i) => (
+                  <li key={i}>
+                    {r.start.split('T')[0]} → {r.end.split('T')[0]}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Space>
+        </Modal>
       </div>
     </div>
   );
