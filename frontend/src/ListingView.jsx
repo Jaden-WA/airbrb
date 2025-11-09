@@ -4,6 +4,7 @@ import { Card, Space, Tag, Rate, Spin, Button, message, DatePicker } from 'antd'
 import { apiCall } from './api/api';
 
 export default function ListingView() {
+  const { RangePicker } = DatePicker;
   const { id } = useParams();
   const navigate = useNavigate();
   // basic listing detail
@@ -17,6 +18,11 @@ export default function ListingView() {
   // my bookings for this listing
   const [myBookings, setMyBookings] = useState([]);
   const [bookingStatusLoading, setBookingStatusLoading] = useState(false);
+
+  // review related states
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewLoading, setReviewLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,6 +49,52 @@ export default function ListingView() {
       cancelled = true;
     };
   }, [id]);
+
+  const handleReviewSubmit = async () => {
+    const token = localStorage.getItem('token');
+    if (!token) {
+      message.error('Please login first');
+      return;
+    }
+    if (!reviewRating || reviewRating <= 0) {
+      message.warning('Please provide a rating');
+      return;
+    }
+    const accepted = myBookings.filter(
+      (b) => b.status === 'accepted'
+    );
+    if (accepted.length === 0) {
+      message.warning('You can only review after having an accepted booking');
+      return;
+    } 
+
+    const bookingId = accepted[0].id;
+    try {
+      setReviewLoading(true);
+      await apiCall(
+        `listings/${id}/review/${bookingId}`,
+        'PUT',
+        {
+          review: {
+            rating: reviewRating,
+            comment: reviewComment.trim(),
+          },
+        },
+        token
+      );
+      message.success('Review submitted');
+      setReviewRating(0);
+      setReviewComment('');
+      const res = await apiCall(`listings/${id}`, 'GET', null, token);
+      const data = res?.listing || res;
+      setDetail(data);
+
+    } catch (e) {
+      message.error(e.message || 'Failed to submit review');
+    } finally {
+      setReviewLoading(false);
+    }
+  };
 
 
   const priceText = useMemo(() => {
@@ -171,7 +223,6 @@ export default function ListingView() {
     }
   };
 
-  // -------- 6. 拉取“我的预订状态”（2.4.2） --------
   useEffect(() => {
     const token = localStorage.getItem('token');
     const email = localStorage.getItem('userEmail');
@@ -208,7 +259,6 @@ export default function ListingView() {
     };
   }, [id]);
 
-  // -------- 7. loading 状态 --------
   if (loading || !detail) {
     return (
       <div style={{ padding: 40, textAlign: 'center' }}>
@@ -387,6 +437,40 @@ export default function ListingView() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+        )}
+        {localStorage.getItem('token') && (
+          <div style={{ marginTop: 24 }}>
+            <h3>Leave a review</h3>
+            {myBookings.some(b => b.status === 'accepted') ? (
+              <>
+                <div style={{ marginBottom: 8 }}>
+                  <span>Rating:</span>
+                  <Rate
+                    value={reviewRating}
+                    onChange={setReviewRating}
+                  />
+                </div>
+                <Input.TextArea
+                  rows={3}
+                  placeholder="Share your stay experience..."
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  style={{ marginBottom: 8 }}
+                />
+                <Button
+                  type="primary"
+                  loading={reviewLoading}
+                  onClick={handleReviewSubmit}
+                >
+                  Submit review
+                </Button>
+              </>
+            ) : (
+              <div style={{ color: '#888' }}>
+                 You need at least one accepted booking for this listing before leaving a review.
               </div>
             )}
           </div>
