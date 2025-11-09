@@ -4,14 +4,19 @@ import { Card, Space, Tag, Rate, Spin, Button, message, DatePicker } from 'antd'
 import { apiCall } from './api/api';
 
 export default function ListingView() {
-  const { RangePicker } = DatePicker;
   const { id } = useParams();
   const navigate = useNavigate();
+  // basic listing detail
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(false);
-	const [bookings, setBookings] = useState([]);
-	const [bookingRange, setBookingRange] = useState(null);
-	const [bookingLoading, setBookingLoading] = useState(false);
+
+  // booking related states
+  const [bookingRange, setBookingRange] = useState([]);
+  const [bookingLoading, setBookingLoading] = useState(false);
+
+  // my bookings for this listing
+  const [myBookings, setMyBookings] = useState([]);
+  const [bookingStatusLoading, setBookingStatusLoading] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,6 +67,42 @@ export default function ListingView() {
     return `$${nightly} / night`;
   }, [detail]);
 
+  const availabilityRanges = useMemo(() => {
+    if (!detail) return [];
+    const src =
+      Array.isArray(detail.availability)
+        ? detail.availability
+        : Array.isArray(detail.metadata?.availability)
+        ? detail.metadata.availability
+        : [];
+
+    return src
+      .map((r) => {
+        const start = new Date(r.start);
+        const end = new Date(r.end);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+          return null;
+        }
+        return { start, end };
+      })
+      .filter((r) => r && r.end > r.start)
+      .sort((a, b) => a.start - b.start);
+  }, [detail]);
+
+  const disabledDate = (current) => {
+    if (!current || availabilityRanges.length === 0) return false; 
+    const d = current.startOf('day').toDate();
+    return !availabilityRanges.some(
+      (r) => d >= stripTime(r.start) && d <= stripTime(r.end)
+    );
+  };
+
+  function stripTime(d) {
+    const x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  }
+
   const handleBook = async () => {
     const token = localStorage.getItem('token');
     if (!token) {
@@ -70,31 +111,16 @@ export default function ListingView() {
       return;
     }
 
-    let startDate, endDate;
-    if (bookingRange?.length === 2) {
-      [startDate, endDate] = bookingRange;
-      startDate = new Date(startDate);
-      endDate = new Date(endDate);
-    } else {
-      try {
-        const raw = localStorage.getItem('searchRange');
-        if (raw) {
-          const { start, end } = JSON.parse(raw);
-          startDate = new Date(start);
-          endDate = new Date(end);
-        }
-      } catch {}
-    }
-
-    if (!startDate || !endDate) {
-      message.warning('Please select or search with valid dates first');
+    if (!bookingRange || bookingRange.length !== 2) {
+      message.warning('Please select a valid start and end date');
       return;
     }
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    startDate.setHours(0, 0, 0, 0);
-    endDate.setHours(0, 0, 0, 0);
+    let [startDate, endDate] = bookingRange;
+    startDate = stripTime(startDate.toDate ? startDate.toDate() : startDate);
+    endDate = stripTime(endDate.toDate ? endDate.toDate() : endDate);
+
+    const today = stripTime(new Date());
 
     if (startDate < today) {
       message.error('Start date cannot be in the past');
@@ -102,6 +128,14 @@ export default function ListingView() {
     }
     if (endDate <= startDate) {
       message.error('End date must be after start date');
+      return;
+    }
+
+    const allowed = availabilityRanges.some(
+      (r) => startDate >= stripTime(r.start) && endDate <= stripTime(r.end)
+    );
+    if (!allowed && availabilityRanges.length > 0) {
+      message.error('Selected dates are not within available ranges');
       return;
     }
 
@@ -137,6 +171,44 @@ export default function ListingView() {
     }
   };
 
+  // -------- 6. 拉取“我的预订状态”（2.4.2） --------
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const email = localStorage.getItem('userEmail');
+
+    if (!token || !email) {
+      setMyBookings([]);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadBookings = async () => {
+      try {
+        setBookingStatusLoading(true);
+        const res = await apiCall('bookings', 'GET', null, token);
+        const all = Array.isArray(res.bookings) ? res.bookings : res;
+        const mine = all.filter(
+          (b) => String(b.listingId) === String(id)
+        );
+        if (!cancelled) setMyBookings(mine);
+      } catch (e) {
+        if (!cancelled) {
+          console.error(e);
+          setMyBookings([]);
+        }
+      } finally {
+        if (!cancelled) setBookingStatusLoading(false);
+      }
+    };
+
+    loadBookings();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  // -------- 7. loading 状态 --------
   if (loading || !detail) {
     return (
       <div style={{ padding: 40, textAlign: 'center' }}>
@@ -206,6 +278,20 @@ export default function ListingView() {
             <span>Bathrooms: {md.bathrooms ?? '-'}</span>
           </Space>
 
+          {availabilityRanges.length > 0 && (
+            <div>
+              <div style={{ fontWeight: 500, marginBottom: 4 }}>
+                Available dates
+              </div>
+              {availabilityRanges.map((r, i) => (
+                <div key={i}>
+                  {r.start.toLocaleDateString()} -{' '}
+                  {r.end.toLocaleDateString()}
+                </div>
+              ))}
+            </div>
+          )}
+
           {Array.isArray(md.amenities) && md.amenities.length > 0 && (
             <div>
               <div
@@ -230,24 +316,81 @@ export default function ListingView() {
             </div>
           )}
         </Space>
-				{localStorage.getItem('token') && (
-				<div style={{ marginTop: 24 }}>
-					<h3>Make a booking</h3>
-					<Space>
-						<RangePicker
-							value={bookingRange}
-							onChange={(values) => setBookingRange(values || [])}
-						/>
-						<Button
-							type="primary"
-							loading={bookingLoading}
-							onClick={handleBook}
-						>
-							Book
-						</Button>
-					</Space>
-				</div>
-			)}
+
+        {localStorage.getItem('token') && (
+          <div style={{ marginTop: 24 }}>
+            <h3>Make a booking</h3>
+            <Space>
+              <RangePicker
+                value={bookingRange}
+                onChange={(values) => setBookingRange(values || [])}
+                disabledDate={disabledDate}
+              />
+              <Button
+                type="primary"
+                loading={bookingLoading}
+                onClick={handleBook}
+              >
+                Book
+              </Button>
+            </Space>
+            {availabilityRanges.length > 0 && (
+              <div style={{ marginTop: 8, color: '#888' }}>
+                You can only book within the available date ranges above.
+              </div>
+            )}
+          </div>
+        )}
+
+        {localStorage.getItem('token') && (
+          <div style={{ marginTop: 24 }}>
+            <h3>My booking status</h3>
+            {bookingStatusLoading && <div>Loading...</div>}
+            {!bookingStatusLoading && myBookings.length === 0 && (
+              <div>You have no bookings for this listing yet.</div>
+            )}
+            {!bookingStatusLoading && myBookings.length > 0 && (
+              <div>
+                {myBookings.map((b) => {
+                  const range = b.dateRange || {};
+                  const startText = range.start
+                    ? new Date(range.start).toLocaleDateString()
+                    : '-';
+                  const endText = range.end
+                    ? new Date(range.end).toLocaleDateString()
+                    : '-';
+
+                  return (
+                    <div
+                      key={b.id}
+                      style={{
+                        padding: '6px 0',
+                        display: 'flex',
+                        gap: 12,
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span>
+                        {startText} - {endText}
+                      </span>
+                      <Tag
+                        color={
+                          b.status === 'accepted'
+                            ? 'green'
+                            : b.status === 'pending'
+                            ? 'gold'
+                            : 'red'
+                        }
+                      >
+                        {b.status}
+                      </Tag>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </Card>
     </div>
   );

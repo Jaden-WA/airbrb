@@ -94,6 +94,13 @@ export default function Dashboard() {
 		};
 		fetchBookings();
 	}, [token]);
+
+  const handleDateChange = (values) => {
+    setDateRange(values);
+    if (!values || values.length !== 2) {
+      localStorage.removeItem('searchRange');
+    }
+  };
 	
 	const prioritySet = useMemo(() => {
 		const s = new Set();
@@ -231,7 +238,7 @@ export default function Dashboard() {
             <Col span={12}>
               <label>Date range</label>
               <Space>
-                <RangePicker onChange={setDateRange} />
+                <RangePicker onChange={handleDateChange} />
                 <Button
                 onClick={() => {
                   if (!dateRange || dateRange.length !== 2) {
