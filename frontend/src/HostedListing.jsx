@@ -215,6 +215,12 @@ export default function HostedListing() {
               </div>
               <div className="price">
                 ${l.price} / night {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}
+                <Button
+                  size="small"
+                  onClick={() => navigate(`/host/${l.id}/bookings`)}
+                >
+                  Manage bookings
+                </Button>
               </div>
             </Space>
           </Card>
