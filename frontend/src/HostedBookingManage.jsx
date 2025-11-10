@@ -12,25 +12,31 @@ export default function HostedBookingManage() {
   const [listing, setListing] = useState(null);
   const [bookings, setBookings] = useState([]);
 
-	useEffect(() => {
-		const load = async () => {
-			try {
-				setLoading(true);
-				const [listingRes, bookingRes] = await Promise.all([
-					apiCall(`listings/${id}`, 'GET', null, token),
-					apiCall('bookings', 'GET', null, token),
-				]);
-				setListing(listingRes);
-				setBookings(bookingRes.bookings || []);
-			} catch (e) {
-				message.error(e.message || 'Failed to load booking data');
-			} finally {
-				setLoading(false);
-			}
-		};
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setLoading(true);
+        const [listingRes, bookingRes] = await Promise.all([
+          apiCall(`listings/${id}`, 'GET', null, token),
+          apiCall('bookings', 'GET', null, token),
+        ]);
 
-		load();
-	}, [id, token])
+        const all = bookingRes.bookings || [];
+        const mine = all.filter(
+          (b) => String(b.listingId) === String(id)
+        );
+
+        setListing(listingRes);
+        setBookings(mine);
+      } catch (e) {
+        message.error(e.message || 'Failed to load booking data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
+  }, [id, token]);
 
   const handleUpdateStatus = async (bookingId, action) => {
     try {
@@ -157,6 +163,25 @@ export default function HostedBookingManage() {
       },
     },
   ];
+
+  if (loading) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center' }}>
+        <Spin />
+      </div>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <div style={{ padding: 40 }}>
+        <Button onClick={() => navigate('/host')}>
+          ← Back to hosted listings
+        </Button>
+        <p>Listing not found or you do not have access.</p>
+      </div>
+    );
+  }
 
   return (
     <div style={{ maxWidth: 1100, margin: '24px auto' }}>
