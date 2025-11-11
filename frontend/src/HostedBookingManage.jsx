@@ -20,13 +20,13 @@ export default function HostedBookingManage() {
           apiCall(`listings/${id}`, 'GET', null, token),
           apiCall('bookings', 'GET', null, token),
         ]);
-
+        const l = listingRes.listing || listingRes;
         const all = bookingRes.bookings || [];
         const mine = all.filter(
           (b) => String(b.listingId) === String(id)
         );
 
-        setListing(listingRes);
+        setListing(l);
         setBookings(mine);
       } catch (e) {
         message.error(e.message || 'Failed to load booking data');

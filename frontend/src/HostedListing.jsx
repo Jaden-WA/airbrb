@@ -1,8 +1,9 @@
 import { useMemo, useState, useEffect} from 'react';
 import { Button, Card, Space, Tag, Modal, message, DatePicker } from 'antd'; 
 import { useNavigate } from 'react-router-dom';
-import { apiCall } from './api/api';
+import { apiCall } from './api/api.js';
 import './styles/hostedlisting.css';
+import ProfitGraph from './ProfitGraph.jsx';
 
 export default function HostedListing() {
   const { RangePicker } = DatePicker;
@@ -158,6 +159,13 @@ export default function HostedListing() {
     <div className="page">
       <div className="bar">
         <h2>My Hosted Listings</h2>
+        <Button
+          type="default"
+          onClick={() => navigate('/profit-graph')}
+          style={{ marginBottom: 16 }}
+        >
+          View profit chart (last 30 days)
+        </Button>
         <Button type="primary" onClick={() => navigate('/host/new')}>Create New</Button>
       </div>
 

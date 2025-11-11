@@ -7,6 +7,7 @@ import ListingCreate from './ListingCreate.jsx';
 import ListingEdit from './ListingEdit.jsx';
 import ListingView from './ListingView.jsx';
 import HostedBookingManage from './HostedBookingManage.jsx';
+import ProfitGraph from './ProfitGraph.jsx';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/host/:id" element={<ListingEdit />} />
         <Route path="/listing/:id" element={<ListingView />} />
         <Route path="/host/:id/bookings" element={<HostedBookingManage />} />
+        <Route path="/profit-graph" element={<ProfitGraph />} />
       </Routes>
     </BrowserRouter>
   );
