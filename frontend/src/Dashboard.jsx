@@ -289,41 +289,68 @@ export default function Dashboard() {
       </Card>
 
       <Row gutter={[16, 16]}>
-				{filtered.length === 0 && !loading && (
-					<Col span={24}><Empty description="No listings available" /></Col>
-				)}
-        {filtered.map(item => (
-          <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
-            <Card
-              key={item.id}
-              className="listing-card"
-              hoverable
-              cover={
-                item.thumbnail && (
-                  <img src={item.thumbnail} alt={item.title} className="listing-thumb" />
-                )
-              }
-              onClick={() => {
-                if (item.id != null) {
-                  navigate(`/listing/${item.id}`);
-                } else {
-                  message.error('This listing has no valid ID');
-                }
-              }}
-            >
-              <Card.Meta title={item.title} description={item.city} />
-              <div className="dashboard-rating">
-                <Space>
-                  <Rate disabled allowHalf value={Number(item.rating)} />
-                  <span>({item.reviews})</span>
-                </Space>
-              </div>
-              <div className="dashboard-price">
-                ${item.price} / night
-              </div>
-            </Card>
+        {filtered.length === 0 && !loading && (
+          <Col span={24}>
+            <Empty description="No listings available" />
           </Col>
-        ))}
+        )}
+
+        {filtered.map((item) => {
+          const reviews = Array.isArray(item.reviews) ? item.reviews : [];
+          const avgRating = reviews.length
+            ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
+              reviews.length
+            : 0;
+
+          return (
+            <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
+              <Card
+                className="listing-card"
+                hoverable
+                cover={
+                  item.thumbnail && (
+                    <img
+                      src={item.thumbnail}
+                      alt={item.title}
+                      className="listing-thumb"
+                    />
+                  )
+                }
+                onClick={() => {
+                  if (item.id != null) {
+                    navigate(`/listing/${item.id}`);
+                  } else {
+                    message.error('This listing has no valid ID');
+                  }
+                }}
+              >
+                <Card.Meta title={item.title} description={item.city} />
+
+                <div className="dashboard-rating">
+                  {reviews.length ? (
+                    <Space>
+                      <Rate
+                        disabled
+                        allowHalf
+                        value={avgRating}
+                        style={{ fontSize: 14 }}
+                      />
+                      <span>
+                        {avgRating.toFixed(1)} ({reviews.length})
+                      </span>
+                    </Space>
+                  ) : (
+                    <span>No reviews yet</span>
+                  )}
+                </div>
+
+                <div className="dashboard-price">
+                  ${item.price} / night
+                </div>
+              </Card>
+            </Col>
+          );
+        })}
       </Row>
     </div>
   );
