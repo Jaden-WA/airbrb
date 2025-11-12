@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Form, Input, InputNumber, Button, Select, Upload, message } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import './styles/listingcreate.css';
+import styles from './styles/listingcreate.module.css';
 import { apiCall } from './api/api';
 
 export default function ListingCreate() {
@@ -145,7 +145,7 @@ export default function ListingCreate() {
   const mainSrc = hasGallery ? images[currentIdx] : '';
   // === UI ===
   return (
-    <div className="form-page">
+    <div className={styles['form-page']}>
       <h2>Create Listing</h2>
       <Form form={form} layout="vertical" onFinish={onSubmit}>
         <Form.Item label="Listing Title" name="title" rules={[{ required: true }]}>
@@ -157,66 +157,61 @@ export default function ListingCreate() {
         </Form.Item>
 
         <Form.Item label="Listing Price (per night)" name="price" rules={[{ required: true }]}>
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
 
-        <div className="gallery-block">
-          <div className="gallery-header">
+        <div className={styles['gallery-block']}>
+          <div className={styles['gallery-header']}>
             <b>Photo Gallery</b>
-            <span className="gh-tip"> • First gallery image will be used as the cover</span>
+            <span className={styles['gh-tip']}> • First gallery image will be used as the cover</span>
           </div>
 
-          <div className="main-view">
+          <div className={styles['main-view']}>
             {hasGallery ? (
               <>
-                <button type="button" className="nav-btn left" onClick={goPrev} aria-label="Previous">
+                <button
+                  type="button"
+                  className={`${styles['nav-btn']} ${styles.left}`}
+                  onClick={goPrev}
+                  aria-label="Previous"
+                >
                   ‹
                 </button>
-                <img className="main-image" src={mainSrc} alt={`gallery-${currentIdx + 1}`} />
-                <button type="button" className="nav-btn right" onClick={goNext} aria-label="Next">
+                <img className={styles['main-image']} src={mainSrc} alt={`gallery-${currentIdx + 1}`} />
+                <button
+                  type="button"
+                  className={`${styles['nav-btn']} ${styles.right}`}
+                  onClick={goNext}
+                  aria-label="Next"
+                >
                   ›
                 </button>
               </>
             ) : (
-              <div className="main-image placeholder">No gallery images</div>
+              <div className={`${styles['main-image']} ${styles.placeholder}`}>No gallery images</div>
             )}
           </div>
 
-          <div className="thumbs">
+          <div className={styles.thumbs}>
             {images.map((src, i) => (
               <div
                 key={i}
-                className={`thumb-item ${i === currentIdx ? 'active' : ''}`}
+                className={`${styles['thumb-item']} ${i === currentIdx ? styles.active : ''}`}
                 onClick={() => setCurrentIdx(i)}
                 role="button"
                 tabIndex={0}
               >
                 {i === 0 && (
-                  <span className="cover-badge" title="Cover">
-                    ★
-                  </span>
+                  <span className={styles['cover-badge']} title="Cover">★</span>
                 )}
                 <img src={src} alt={`thumb-${i + 1}`} />
-                <div className="thumb-ops">
+                <div className={styles['thumb-ops']}>
                   {i !== 0 && (
-                    <Button
-                      size="small"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        makeCover(i);
-                      }}
-                    >
+                    <Button size="small" onClick={(e) => { e.stopPropagation(); makeCover(i); }}>
                       Set cover
                     </Button>
                   )}
-                  <Button
-                    size="small"
-                    danger
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      removeAt(i);
-                    }}
-                  >
+                  <Button size="small" danger onClick={(e) => { e.stopPropagation(); removeAt(i); }}>
                     Remove
                   </Button>
                 </div>
@@ -230,7 +225,7 @@ export default function ListingCreate() {
             </Upload>
           </div>
 
-          <div className="url-import">
+          <div className={styles['url-import']}>
             <Input.TextArea
               rows={3}
               placeholder="Paste image URLs here (comma or newline separated)"
@@ -252,11 +247,11 @@ export default function ListingCreate() {
         </Form.Item>
 
         <Form.Item label="Number of bathrooms" name="bathrooms">
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
 
         <Form.Item label="Number of beds (not bedrooms)" name="beds">
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
 
         <Form.Item label="Bedrooms" name="bedrooms">
@@ -267,8 +262,8 @@ export default function ListingCreate() {
           <Input placeholder="Wifi, Washer, Parking..." />
         </Form.Item>
 
-        <Form.Item className="button-row">
-          <Button type="primary" htmlType="submit" loading={submitting}> Create </Button>
+        <Form.Item className={styles['button-row']}>
+          <Button type="primary" htmlType="submit" loading={submitting}>Create</Button>
           <Button onClick={() => navigate('/host')}>Cancel</Button>
         </Form.Item>
       </Form>

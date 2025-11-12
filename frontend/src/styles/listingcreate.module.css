@@ -1,0 +1,158 @@
+.form-page {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.button-row {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.thumb-uploader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thumb-url-hint {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.thumb-preview-wrap {
+  margin-top: 8px;
+  max-width: 320px;
+}
+
+.thumb-preview {
+  width: 100%;
+  height: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: block;
+}
+.gallery-block {
+  margin: 12px 0 24px;
+}
+
+.gallery-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.gh-tip {
+  color: #666;
+  font-size: 12px;
+}
+
+/* --- Main view --- */
+.main-view {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.main-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.main-image.placeholder {
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Navigation buttons --- */
+.nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.nav-btn.left {
+  left: 8px;
+}
+
+.nav-btn.right {
+  right: 8px;
+}
+
+/* --- Thumbnails --- */
+.thumbs {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.thumb-item {
+  position: relative;
+  width: 110px;
+  height: 78px;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #fff;
+}
+
+.thumb-item.active {
+  outline: 2px solid #1677ff;
+}
+
+.thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cover-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  color: #f59e0b;
+  font-size: 14px;
+  z-index: 2;
+}
+
+.thumb-ops {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+}
+
+/* --- URL import area --- */
+.url-import {
+  margin-top: 10px;
+}
