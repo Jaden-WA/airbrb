@@ -71,8 +71,11 @@ export default function Dashboard() {
           }
         });
 
-        const published = await Promise.all(detailPromises);
-        setListings(published);
+        const allWithDetail = await Promise.all(detailPromises);
+
+        const publishedOnly = allWithDetail.filter((item) => item.published);
+
+        setListings(publishedOnly);
       } catch (e) {
         message.error(e.message || 'Failed to load listings');
       } finally {
@@ -105,7 +108,7 @@ export default function Dashboard() {
 	const prioritySet = useMemo(() => {
 		const s = new Set();
 		bookings.forEach(b => {
-			if (b.status === 'accepted') s.add(b.listingId);
+			if (b.status === 'accepted' || b.status === 'pending') s.add(b.listingId);
 		});
 		return s;
 	}, [bookings]);
