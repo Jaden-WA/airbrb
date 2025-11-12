@@ -1,34 +1,28 @@
-import { useState } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Login from './Login.jsx';
+import Register from './Register.jsx';
+import Dashboard from './Dashboard.jsx';
+import HostedListings from './HostedListing.jsx';
+import ListingCreate from './ListingCreate.jsx';
+import ListingEdit from './ListingEdit.jsx';
+import ListingView from './ListingView.jsx';
+import HostedBookingManage from './HostedBookingManage.jsx';
+import ProfitGraph from './ProfitGraph.jsx';
 
-function App() {
-  const [count, setCount] = useState(0);
-  
+export default function App() {
   return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank" rel="noreferrer noopener">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noreferrer noopener">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button id="counter" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/host" element={<HostedListings />} />
+        <Route path="/host/new" element={<ListingCreate />} />
+        <Route path="/host/:id" element={<ListingEdit />} />
+        <Route path="/listing/:id" element={<ListingView />} />
+        <Route path="/host/:id/bookings" element={<HostedBookingManage />} />
+        <Route path="/profit-graph" element={<ProfitGraph />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App
