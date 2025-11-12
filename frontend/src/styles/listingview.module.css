@@ -1,0 +1,116 @@
+.page {
+  max-width: 960px;
+  margin: 24px auto;
+}
+
+.back {
+  margin-bottom: 16px;
+}
+
+/* --- Card sections --- */
+.headerRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.titleWrap h2 {
+  margin: 0 0 4px 0;
+}
+
+.address {
+  color: #666;
+}
+
+.priceBox {
+  text-align: right;
+}
+
+.priceText {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* --- Gallery --- */
+.gallery {
+  position: relative;
+}
+
+.mainImg {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.navBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.85);
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}
+
+.left { left: 10px; }
+.right { right: 10px; }
+
+/* --- Facts / meta --- */
+.facts {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+/* --- Availability --- */
+.availabilityTitle {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* --- Amenities --- */
+.amenitiesTitle {
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+/* --- Booking --- */
+.booking {
+  margin-top: 24px;
+}
+
+.bookingHint {
+  margin-top: 8px;
+  color: #888;
+}
+
+/* --- My bookings --- */
+.myBookings {
+  margin-top: 24px;
+}
+
+.bookingItem {
+  padding: 6px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+/* --- Reviews --- */
+.reviews {
+  margin-top: 24px;
+}
+
+.reviewBar {
+  margin-bottom: 8px;
+}
+
+/* --- Loader --- */
+.loader {
+  padding: 40px;
+  text-align: center;
+}

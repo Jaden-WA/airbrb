@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Space, Tag, Rate, Spin, Button, message, DatePicker, Input } from 'antd';
 import { apiCall } from './api/api';
+import styles from './styles/listingview.module.css';
 
 export default function ListingView() {
   const { RangePicker } = DatePicker;
@@ -90,7 +91,6 @@ export default function ListingView() {
       const res = await apiCall(`listings/${id}`, 'GET', null, token);
       const data = res?.listing || res;
       setDetail(data);
-
     } catch (e) {
       message.error(e.message || 'Failed to submit review');
     } finally {
@@ -107,7 +107,6 @@ export default function ListingView() {
 
   const prevImg = () => imgs.length && setImgIdx((i) => (i - 1 + imgs.length) % imgs.length);
   const nextImg = () => imgs.length && setImgIdx((i) => (i + 1) % imgs.length);
-
 
   const priceText = useMemo(() => {
     if (!detail?.price) return '';
@@ -185,7 +184,6 @@ export default function ListingView() {
     endDate = stripTime(endDate.toDate ? endDate.toDate() : endDate);
 
     const today = stripTime(new Date());
-
     if (startDate < today) {
       message.error('Start date cannot be in the past');
       return;
@@ -238,14 +236,12 @@ export default function ListingView() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     const email = localStorage.getItem('userEmail');
-
     if (!token || !email) {
       setMyBookings([]);
       return;
     }
 
     let cancelled = false;
-
     const loadBookings = async () => {
       try {
         setBookingStatusLoading(true);
@@ -273,7 +269,7 @@ export default function ListingView() {
 
   if (loading || !detail) {
     return (
-      <div style={{ padding: 40, textAlign: 'center' }}>
+      <div className={styles.loader}>
         <Spin />
       </div>
     );
@@ -287,78 +283,44 @@ export default function ListingView() {
   const addressText = detail.address || '';
 
   return (
-    <div style={{ maxWidth: 960, margin: '24px auto' }}>
-      <Button onClick={() => navigate(-1)} style={{ marginBottom: 16 }}>
+    <div className={styles.page}>
+      <Button className={styles.back} onClick={() => navigate(-1)}>
         ← Back
       </Button>
 
       <Card>
-        <Space
-          direction="vertical"
-          size="middle"
-          style={{ width: '100%' }}
-        >
-          <Space
-            align="baseline"
-            style={{ justifyContent: 'space-between', width: '100%' }}
-          >
-            <div>
-              <h2 style={{ marginBottom: 4 }}>{detail.title}</h2>
-              <div style={{ color: '#666' }}>
-                {addressText || 'Address not provided'}
-              </div>
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <div className={styles.headerRow}>
+            <div className={styles.titleWrap}>
+              <h2>{detail.title}</h2>
+              <div className={styles.address}>{addressText || 'Address not provided'}</div>
             </div>
-            <div style={{ textAlign: 'right' }}>
-              {priceText && (
-                <div style={{ fontSize: 18, fontWeight: 600 }}>{priceText}</div>
-              )}
+            <div className={styles.priceBox}>
+              {priceText && <div className={styles.priceText}>{priceText}</div>}
               {md.type && <Tag color="blue">{md.type}</Tag>}
             </div>
-          </Space>
+          </div>
 
           {imgs.length > 0 && (
-            <div style={{ position: 'relative' }}>
+            <div className={styles.gallery}>
               <img
                 src={imgs[imgIdx]}
                 alt={`${detail.title}-${imgIdx}`}
-                style={{ width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 8 }}
+                className={styles.mainImg}
               />
-
               {imgs.length > 1 && (
                 <>
                   <button
                     onClick={prevImg}
                     aria-label="Previous"
-                    style={{
-                      position: 'absolute',
-                      left: 10,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'rgba(255,255,255,0.85)',
-                      border: '1px solid #ccc',
-                      borderRadius: '50%',
-                      width: 30,
-                      height: 30,
-                      cursor: 'pointer',
-                    }}
+                    className={`${styles.navBtn} ${styles.left}`}
                   >
                     ‹
                   </button>
                   <button
                     onClick={nextImg}
                     aria-label="Next"
-                    style={{
-                      position: 'absolute',
-                      right: 10,
-                      top: '50%',
-                      transform: 'translateY(-50%)',
-                      background: 'rgba(255,255,255,0.85)',
-                      border: '1px solid #ccc',
-                      borderRadius: '50%',
-                      width: 30,
-                      height: 30,
-                      cursor: 'pointer',
-                    }}
+                    className={`${styles.navBtn} ${styles.right}`}
                   >
                     ›
                   </button>
@@ -367,24 +329,20 @@ export default function ListingView() {
             </div>
           )}
 
-          <Space size="large" wrap>
+          <div className={styles.facts}>
             <span>
-              Bedrooms:{' '}
-              {Array.isArray(md.bedrooms) ? md.bedrooms.length : md.bedrooms ?? '-'}
+              Bedrooms: {Array.isArray(md.bedrooms) ? md.bedrooms.length : md.bedrooms ?? '-'}
             </span>
             <span>Beds: {md.beds ?? '-'}</span>
             <span>Bathrooms: {md.bathrooms ?? '-'}</span>
-          </Space>
+          </div>
 
           {availabilityRanges.length > 0 && (
             <div>
-              <div style={{ fontWeight: 500, marginBottom: 4 }}>
-                Available dates
-              </div>
+              <div className={styles.availabilityTitle}>Available dates</div>
               {availabilityRanges.map((r, i) => (
                 <div key={i}>
-                  {r.start.toLocaleDateString()} -{' '}
-                  {r.end.toLocaleDateString()}
+                  {r.start.toLocaleDateString()} - {r.end.toLocaleDateString()}
                 </div>
               ))}
             </div>
@@ -392,11 +350,7 @@ export default function ListingView() {
 
           {Array.isArray(md.amenities) && md.amenities.length > 0 && (
             <div>
-              <div
-                style={{ fontWeight: 500, marginBottom: 4 }}
-              >
-                Amenities
-              </div>
+              <div className={styles.amenitiesTitle}>Amenities</div>
               <Space wrap>
                 {md.amenities.map((a, i) => (
                   <Tag key={i}>{a}</Tag>
@@ -406,7 +360,7 @@ export default function ListingView() {
           )}
 
           {reviews.length > 0 && (
-            <div>
+            <div className={styles.reviewBar}>
               <Rate disabled allowHalf value={avgRating} />
               <span style={{ marginLeft: 8 }}>
                 {avgRating.toFixed(1)} · {reviews.length} reviews
@@ -416,7 +370,7 @@ export default function ListingView() {
         </Space>
 
         {localStorage.getItem('token') && (
-          <div style={{ marginTop: 24 }}>
+          <div className={styles.booking}>
             <h3>Make a booking</h3>
             <Space>
               <RangePicker
@@ -424,16 +378,12 @@ export default function ListingView() {
                 onChange={(values) => setBookingRange(values || [])}
                 disabledDate={disabledDate}
               />
-              <Button
-                type="primary"
-                loading={bookingLoading}
-                onClick={handleBook}
-              >
+              <Button type="primary" loading={bookingLoading} onClick={handleBook}>
                 Book
               </Button>
             </Space>
             {availabilityRanges.length > 0 && (
-              <div style={{ marginTop: 8, color: '#888' }}>
+              <div className={styles.bookingHint}>
                 You can only book within the available date ranges above.
               </div>
             )}
@@ -441,7 +391,7 @@ export default function ListingView() {
         )}
 
         {localStorage.getItem('token') && (
-          <div style={{ marginTop: 24 }}>
+          <div className={styles.myBookings}>
             <h3>My booking status</h3>
             {bookingStatusLoading && <div>Loading...</div>}
             {!bookingStatusLoading && myBookings.length === 0 && (
@@ -451,33 +401,17 @@ export default function ListingView() {
               <div>
                 {myBookings.map((b) => {
                   const range = b.dateRange || {};
-                  const startText = range.start
-                    ? new Date(range.start).toLocaleDateString()
-                    : '-';
-                  const endText = range.end
-                    ? new Date(range.end).toLocaleDateString()
-                    : '-';
+                  const startText = range.start ? new Date(range.start).toLocaleDateString() : '-';
+                  const endText = range.end ? new Date(range.end).toLocaleDateString() : '-';
 
                   return (
-                    <div
-                      key={b.id}
-                      style={{
-                        padding: '6px 0',
-                        display: 'flex',
-                        gap: 12,
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span>
-                        {startText} - {endText}
-                      </span>
+                    <div key={b.id} className={styles.bookingItem}>
+                      <span>{startText} - {endText}</span>
                       <Tag
                         color={
-                          b.status === 'accepted'
-                            ? 'green'
-                            : b.status === 'pending'
-                            ? 'gold'
-                            : 'red'
+                          b.status === 'accepted' ? 'green'
+                          : b.status === 'pending' ? 'gold'
+                          : 'red'
                         }
                       >
                         {b.status}
@@ -490,16 +424,13 @@ export default function ListingView() {
           </div>
         )}
         {localStorage.getItem('token') && (
-          <div style={{ marginTop: 24 }}>
+          <div className={styles.reviews}>
             <h3>Leave a review</h3>
-            {myBookings.some(b => b.status === 'accepted') ? (
+            {myBookings.some((b) => b.status === 'accepted') ? (
               <>
                 <div style={{ marginBottom: 8 }}>
                   <span>Rating:</span>
-                  <Rate
-                    value={reviewRating}
-                    onChange={setReviewRating}
-                  />
+                  <Rate value={reviewRating} onChange={setReviewRating} />
                 </div>
                 <Input.TextArea
                   rows={3}
@@ -518,7 +449,7 @@ export default function ListingView() {
               </>
             ) : (
               <div style={{ color: '#888' }}>
-                 You need at least one accepted booking for this listing before leaving a review.
+                You need at least one accepted booking for this listing before leaving a review.
               </div>
             )}
           </div>
