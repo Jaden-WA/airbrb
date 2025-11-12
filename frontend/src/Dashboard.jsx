@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Input, DatePicker, Select, Button, Row, Col, Card, Rate, Empty, Space, message, Spin } from 'antd';
 import { apiCall } from './api/api.js';
-import './styles/dashboard.css';
+import styles from './styles/dashboard.module.css'; 
 import { useNavigate } from 'react-router-dom';
 
 const { RangePicker } = DatePicker;
@@ -28,7 +28,6 @@ export default function Dashboard() {
     try {
       await apiCall('user/auth/logout', 'POST', null, token);
     } catch (e) {
-			
     } finally {
       localStorage.removeItem('token');
       localStorage.removeItem('userName');
@@ -39,7 +38,7 @@ export default function Dashboard() {
   };
 
   const AuthBar = () => (
-    <div className="auth-bar">
+    <div className={styles['auth-bar']}>
       {token ? (
         <Space>
           <span>Hi, {userEmail}</span>
@@ -73,9 +72,7 @@ export default function Dashboard() {
         });
 
         const allWithDetail = await Promise.all(detailPromises);
-
         const publishedOnly = allWithDetail.filter((item) => item.published);
-
         setListings(publishedOnly);
       } catch (e) {
         message.error(e.message || 'Failed to load listings');
@@ -150,13 +147,10 @@ export default function Dashboard() {
       const e = end.startOf('day').valueOf();
 
       arr = arr.filter((l) => {
-        console.log('🔍 Listing:', l.title, l.availability);
         return (l.availability || []).some((r) => {
           if (!r.start || !r.end) return false;
-
           const rs = new Date(r.start).getTime();
           const re = new Date(r.end).getTime();
-
           return rs <= s && re >= e;
         });
       });
@@ -189,9 +183,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="dashboard-container">
-			<div className="dashboard-header">
-        <h2 className="dashboard-title">Explore stays</h2>
+    <div className={styles['dashboard-container']}>
+      <div className={styles['dashboard-header']}>
+        <h2 className={styles['dashboard-title']}>Explore stays</h2>
         {token && (
           <Button
             type="primary"
@@ -204,7 +198,7 @@ export default function Dashboard() {
         <AuthBar />
       </div>
 
-      <Card className="dashboard-filter">
+      <Card className={styles['dashboard-filter']}>
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Search
             allowClear
@@ -220,9 +214,9 @@ export default function Dashboard() {
               <label>Bedrooms (min~max)</label>
               <Space>
                 <Input type="number" placeholder="min" value={bedMin}
-                       onChange={e => setBedMin(Number(e.target.value))}/>
+                  onChange={e => setBedMin(Number(e.target.value))}/>
                 <Input type="number" placeholder="max" value={bedMax}
-                       onChange={e => setBedMax(Number(e.target.value))}/>
+                  onChange={e => setBedMax(Number(e.target.value))}/>
                 <Button onClick={() => setFilter('beds')}>Search</Button>
               </Space>
             </Col>
@@ -230,9 +224,9 @@ export default function Dashboard() {
               <label>Price (min~max)</label>
               <Space>
                 <Input type="number" placeholder="min" value={priceMin}
-                       onChange={e => setPriceMin(Number(e.target.value))}/>
+                  onChange={e => setPriceMin(Number(e.target.value))}/>
                 <Input type="number" placeholder="max" value={priceMax}
-                       onChange={e => setPriceMax(Number(e.target.value))}/>
+                  onChange={e => setPriceMax(Number(e.target.value))}/>
                 <Button onClick={() => setFilter('price')}>Search</Button>
               </Space>
             </Col>
@@ -283,7 +277,7 @@ export default function Dashboard() {
                     { value: 'asc',  label: 'Lowest  → Highest' },
                   ]}
                 />
-               <Button onClick={() => setFilter('rating')}>Search</Button>
+                <Button onClick={() => setFilter('rating')}>Search</Button>
               </Space>
             </Col>
           </Row>
@@ -291,6 +285,7 @@ export default function Dashboard() {
           <Button onClick={reset}>Clear filters</Button>
         </Space>
       </Card>
+
       <div style={{ position: 'relative', minHeight: '200px' }}>
         {loading && (
           <div
@@ -353,12 +348,12 @@ export default function Dashboard() {
                   className="listing-card"
                   hoverable
                   cover={
-                    <div className="listing-cover">
-                      <img src={src} alt={item.title} className="listing-thumb" />
+                    <div className={styles['listing-cover']}>
+                      <img src={src} alt={item.title} className={styles['listing-thumb']} />
                       {imgs.length > 1 && (
                         <>
-                          <button className="cover-nav left" onClick={prev}>‹</button>
-                          <button className="cover-nav right" onClick={next}>›</button>
+                          <button className={`${styles['cover-nav']} ${styles['left']}`} onClick={prev}>‹</button>
+                          <button className={`${styles['cover-nav']} ${styles['right']}`} onClick={next}>›</button>
                         </>
                       )}
                     </div>
@@ -373,7 +368,7 @@ export default function Dashboard() {
                 >
                   <Card.Meta title={item.title} description={item.city} />
 
-                  <div className="dashboard-rating">
+                  <div className={styles['dashboard-rating']}>
                     {reviews.length ? (
                       <Space>
                         <Rate disabled allowHalf value={avgRating} style={{ fontSize: 14 }} />
@@ -386,7 +381,7 @@ export default function Dashboard() {
                     )}
                   </div>
 
-                  <div className="dashboard-price">${item.price} / night</div>
+                  <div className={styles['dashboard-price']}>${item.price} / night</div>
                 </Card>
               </Col>
             );
