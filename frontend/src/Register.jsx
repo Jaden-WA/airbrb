@@ -1,13 +1,13 @@
 import React from 'react';
 import { Form, Input, Button, message } from 'antd';
-import './styles/register.css';   
+import styles from './styles/register.module.css'; 
 import { apiCall } from './api/api.js';
 import { useNavigate } from 'react-router-dom';
 
 export default function Register() {
-  // Create form instance
   const [form] = Form.useForm();
   const navigate = useNavigate();
+
   const onFinish = async (values) => {
     try {
       const data = await apiCall('user/auth/register', 'POST', {
@@ -24,12 +24,9 @@ export default function Register() {
   };
 
   return (
-    <div className="register-container">
-      <h2 className="register-title">Register</h2>
-      {/* Ant Design form: 
-          - form={form} binds the form instance
-          - onFinish runs after successful validation
-          - layout="vertical" puts label above input */}
+    <div className={styles['register-container']}>
+      <h2 className={styles['register-title']}>Register</h2>
+
       <Form form={form} layout="vertical" onFinish={onFinish}>
         <Form.Item
           label="Name"
