@@ -8,19 +8,63 @@ export default function ListingEdit() {
   const { id } = useParams();
   const [form] = Form.useForm();
   const navigate = useNavigate();
-  const [preview, setPreview] = useState('');
 
-    const handleUpload = (file) => {
+  const [images, setImages] = useState([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [urlText, setUrlText] = useState('');
+
+  const appendImages = (arr) => {
+    const cleaned = arr.map((s) => String(s).trim()).filter(Boolean);
+    setImages((prev) => {
+      const set = new Set(prev);
+      cleaned.forEach((u) => set.add(u));
+      const next = Array.from(set);
+      if (currentIdx >= next.length) setCurrentIdx(0);
+      return next;
+    });
+  };
+
+  const handleGalleryUpload = (file) => {
     const reader = new FileReader();
     reader.onload = () => {
-      const base64 = reader.result;
-      form.setFieldsValue({ thumbnail: base64 });
-      setPreview(base64);
-      message.success('Thumbnail attached');
+      appendImages([reader.result]);
+      message.success(`Added image: ${file.name}`);
     };
     reader.readAsDataURL(file);
     return false;
   };
+
+  const addUrls = () => {
+    const parts = urlText.split(/[\n,]/g).map((s) => s.trim()).filter(Boolean);
+    if (parts.length === 0) return message.info('Paste 1+ URLs (comma/newline separated).');
+    appendImages(parts);
+    setUrlText('');
+    message.success(`Added ${parts.length} image(s)`);
+  };
+
+  const removeAt = (idx) => {
+    setImages((prev) => {
+      const next = prev.slice();
+      next.splice(idx, 1);
+      if (currentIdx >= next.length) setCurrentIdx(Math.max(0, next.length - 1));
+      return next;
+    });
+  };
+
+  const makeCover = (idx) => {
+    setImages((prev) => {
+      if (idx === 0) return prev;
+      const next = prev.slice();
+      const [picked] = next.splice(idx, 1);
+      next.unshift(picked); 
+      setCurrentIdx(0);
+      return next;
+    });
+    message.success('Set as cover');
+  };
+
+  const goPrev = () => images.length && setCurrentIdx((currentIdx - 1 + images.length) % images.length);
+  const goNext = () => images.length && setCurrentIdx((currentIdx + 1) % images.length);
 
   const safeParseBedrooms = (t) => {
     try { const v = JSON.parse(t || '[]'); return Array.isArray(v) ? v : []; }
@@ -43,7 +87,6 @@ export default function ListingEdit() {
           title: data.title || '',
           address: data.address || '',
           price: data.price || 0,
-          thumbnail: data.thumbnail || '',
           youtube: md.youtube || '',
           type: md.type || '',
           bathrooms: md.bathrooms ?? 0,
@@ -51,7 +94,12 @@ export default function ListingEdit() {
           bedrooms: JSON.stringify(md.bedrooms || []),
           amenities: (md.amenities || []).join(', '),
         });
-        if (!cancelled) setPreview(data.thumbnail || '');
+
+        const allImages = [data.thumbnail, ...(Array.isArray(md.images) ? md.images : [])].filter(Boolean);
+        if (!cancelled) {
+          setImages(allImages);
+          setCurrentIdx(0);
+        }
       } catch (e) {
         message.error(e.message || 'Failed to load listing');
       }
@@ -69,40 +117,38 @@ export default function ListingEdit() {
       return;
     }
 
-  const oldAvailability = form.getFieldValue('availability') || [];
+    if (images.length === 0) {
+      message.error('Please upload at least one photo.');
+      return;
+    }
+    const oldAvailability = form.getFieldValue('availability') || [];
 
-  const payload = {
-    title: (values.title || '').trim(),
-    address: (values.address || '').trim(),
-    price: Number(values.price) || 0,
-    thumbnail: values.thumbnail || '',
-    availability: oldAvailability.length
-      ? oldAvailability
-      : [
-          {
-            start: new Date().toISOString(),
-            end: new Date(new Date().getFullYear() + 3, 11, 31).toISOString(),
-          },
-        ],
-    metadata: {
-      type: values.type || '',
-      bathrooms: Number(values.bathrooms) || 0,
-      beds: Number(values.beds) || 0,
-      bedrooms: safeParseBedrooms(values.bedrooms),
-      amenities: parseAmenities(values.amenities),
-      youtube: values.youtube || '',
-      images: [],
-    },
-  };
-  
-    if (!payload.title) {
-      message.error('Title is required');
-      return;
-    }
-    if (!payload.price) {
-      message.error('Price is required');
-      return;
-    }
+    const payload = {
+      title: (values.title || '').trim(),
+      address: (values.address || '').trim(),
+      price: Number(values.price) || 0,
+      thumbnail: images[0], 
+      availability: oldAvailability.length
+        ? oldAvailability
+        : [
+            {
+              start: new Date().toISOString(),
+              end: new Date(new Date().getFullYear() + 3, 11, 31).toISOString(),
+            },
+          ],
+      metadata: {
+        type: values.type || '',
+        bathrooms: Number(values.bathrooms) || 0,
+        beds: Number(values.beds) || 0,
+        bedrooms: safeParseBedrooms(values.bedrooms),
+        amenities: parseAmenities(values.amenities),
+        youtube: values.youtube || '',
+        images: images.slice(1), 
+      },
+    };
+
+    if (!payload.title) return message.error('Title is required');
+    if (!payload.price) return message.error('Price is required');
 
     try {
       await apiCall(`listings/${id}`, 'PUT', payload, token);
@@ -112,7 +158,8 @@ export default function ListingEdit() {
       message.error(e.message || 'Save failed');
     }
   };
-  const currentThumb = preview || form.getFieldValue('thumbnail') || '';
+  const hasGallery = images.length > 0;
+  const mainSrc = hasGallery ? images[currentIdx] : '';
 
   return (
     <div className="form-page">
@@ -128,29 +175,68 @@ export default function ListingEdit() {
         <Form.Item label="Listing Price (per night)" name="price">
           <InputNumber min={0} className="full-width" />
         </Form.Item>
-        <Form.Item label="Upload Thumbnail">
-          <div className="thumb-uploader">
-            <Upload
-              accept="image/*"
-              showUploadList={false}
-              beforeUpload={handleUpload}
-            >
-              <Button icon={<UploadOutlined />}>Select Image</Button>
+
+        <div className="gallery-block">
+          <div className="gallery-header">
+            <b>Photo Gallery</b>
+            <span className="gh-tip"> • First gallery image will be used as the cover</span>
+          </div>
+
+          <div className="main-view">
+            {hasGallery ? (
+              <>
+                <button type="button" className="nav-btn left" onClick={goPrev} aria-label="Previous">‹</button>
+                <img className="main-image" src={mainSrc} alt={`gallery-${currentIdx + 1}`} />
+                <button type="button" className="nav-btn right" onClick={goNext} aria-label="Next">›</button>
+              </>
+            ) : (
+              <div className="main-image placeholder">No gallery images</div>
+            )}
+          </div>
+
+          <div className="thumbs">
+            {images.map((src, i) => (
+              <div
+                key={i}
+                className={`thumb-item ${i === currentIdx ? 'active' : ''}`}
+                onClick={() => setCurrentIdx(i)}
+                role="button"
+                tabIndex={0}
+              >
+                {i === 0 && <span className="cover-badge" title="Cover">★</span>}
+                <img src={src} alt={`thumb-${i + 1}`} />
+                <div className="thumb-ops">
+                  {i !== 0 && (
+                    <Button size="small" onClick={(e) => { e.stopPropagation(); makeCover(i); }}>
+                      Set cover
+                    </Button>
+                  )}
+                  <Button size="small" danger onClick={(e) => { e.stopPropagation(); removeAt(i); }}>
+                    Remove
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 8 }}>
+            <Upload accept="image/*" multiple showUploadList={false} beforeUpload={handleGalleryUpload}>
+              <Button icon={<UploadOutlined />}>Add Photos</Button>
             </Upload>
-            <div className="thumb-url-hint">or paste a URL below</div>
           </div>
-        </Form.Item>
-        <Form.Item label="Thumbnail URL" name="thumbnail">
-          <Input
-            placeholder="http(s):// or data:image/..."
-            onChange={() => setPreview('')}
-          />
-        </Form.Item>
-        {currentThumb && (
-          <div className="thumb-preview-wrap">
-            <img className="thumb-preview" src={currentThumb} alt="Thumbnail preview" />
+
+          <div className="url-import">
+            <Input.TextArea
+              rows={3}
+              placeholder="Paste image URLs here (comma or newline separated)"
+              value={urlText}
+              onChange={(e) => setUrlText(e.target.value)}
+            />
+            <Button style={{ marginTop: 8 }} onClick={addUrls}>
+              Add from URLs
+            </Button>
           </div>
-        )}
+        </div>
         <Form.Item label="YouTube Embed URL" name="youtube">
           <Input placeholder="https://www.youtube.com/XXXX" />
         </Form.Item>
