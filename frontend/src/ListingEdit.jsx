@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Form, Input, InputNumber, Button, Select, message, Upload } from 'antd';
 import { UploadOutlined } from '@ant-design/icons';
 import { apiCall } from './api/api';
+import styles from './styles/listingedit.module.css';
 
 export default function ListingEdit() {
   const { id } = useParams();
@@ -162,7 +163,7 @@ export default function ListingEdit() {
   const mainSrc = hasGallery ? images[currentIdx] : '';
 
   return (
-    <div className="form-page">
+    <div className={styles['form-page']}>
       <h2>Edit Listing #{id}</h2>
 
       <Form form={form} layout="vertical" onFinish={onSave}>
@@ -173,39 +174,39 @@ export default function ListingEdit() {
           <Input />
         </Form.Item>
         <Form.Item label="Listing Price (per night)" name="price">
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
 
-        <div className="gallery-block">
-          <div className="gallery-header">
+        <div className={styles['gallery-block']}>
+          <div className={styles['gallery-header']}>
             <b>Photo Gallery</b>
-            <span className="gh-tip"> • First gallery image will be used as the cover</span>
+            <span className={styles['gh-tip']}> • First gallery image will be used as the cover</span>
           </div>
 
-          <div className="main-view">
+          <div className={styles['main-view']}>
             {hasGallery ? (
               <>
-                <button type="button" className="nav-btn left" onClick={goPrev} aria-label="Previous">‹</button>
-                <img className="main-image" src={mainSrc} alt={`gallery-${currentIdx + 1}`} />
-                <button type="button" className="nav-btn right" onClick={goNext} aria-label="Next">›</button>
+                <button type="button" className={`${styles['nav-btn']} ${styles.left}`} onClick={goPrev} aria-label="Previous">‹</button>
+                <img className={styles['main-image']} src={mainSrc} alt={`gallery-${currentIdx + 1}`} />
+                <button type="button" className={`${styles['nav-btn']} ${styles.right}`} onClick={goNext} aria-label="Next">›</button>
               </>
             ) : (
-              <div className="main-image placeholder">No gallery images</div>
+              <div className={`${styles['main-image']} ${styles.placeholder}`}>No gallery images</div>
             )}
           </div>
 
-          <div className="thumbs">
+          <div className={styles.thumbs}>
             {images.map((src, i) => (
               <div
                 key={i}
-                className={`thumb-item ${i === currentIdx ? 'active' : ''}`}
+                className={`${styles['thumb-item']} ${i === currentIdx ? styles.active : ''}`}
                 onClick={() => setCurrentIdx(i)}
                 role="button"
                 tabIndex={0}
               >
-                {i === 0 && <span className="cover-badge" title="Cover">★</span>}
+                {i === 0 && <span className={styles['cover-badge']} title="Cover">★</span>}
                 <img src={src} alt={`thumb-${i + 1}`} />
-                <div className="thumb-ops">
+                <div className={styles['thumb-ops']}>
                   {i !== 0 && (
                     <Button size="small" onClick={(e) => { e.stopPropagation(); makeCover(i); }}>
                       Set cover
@@ -225,7 +226,7 @@ export default function ListingEdit() {
             </Upload>
           </div>
 
-          <div className="url-import">
+          <div className={styles['url-import']}>
             <Input.TextArea
               rows={3}
               placeholder="Paste image URLs here (comma or newline separated)"
@@ -237,6 +238,7 @@ export default function ListingEdit() {
             </Button>
           </div>
         </div>
+
         <Form.Item label="YouTube Embed URL" name="youtube">
           <Input placeholder="https://www.youtube.com/XXXX" />
         </Form.Item>
@@ -244,10 +246,10 @@ export default function ListingEdit() {
           <Select options={[{ value: 'House' }, { value: 'Apartment' }, { value: 'Studio' }]} />
         </Form.Item>
         <Form.Item label="Number of bathrooms" name="bathrooms">
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
         <Form.Item label="Number of beds (not bedrooms)" name="beds">
-          <InputNumber min={0} className="full-width" />
+          <InputNumber min={0} className={styles['full-width']} />
         </Form.Item>
         <Form.Item label="Bedrooms (JSON)" name="bedrooms">
           <Input.TextArea />
@@ -255,7 +257,7 @@ export default function ListingEdit() {
         <Form.Item label="Amenities (comma separated)" name="amenities">
           <Input />
         </Form.Item>
-        <Form.Item className="button-row">
+        <Form.Item className={styles['button-row']}>
           <Button type="primary" htmlType="submit">Save</Button>
           <Button onClick={() => navigate('/host')}>Back</Button>
         </Form.Item>
