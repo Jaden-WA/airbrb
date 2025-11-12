@@ -24,6 +24,8 @@ export default function ListingView() {
   const [reviewComment, setReviewComment] = useState('');
   const [reviewLoading, setReviewLoading] = useState(false);
 
+  const [imgIdx, setImgIdx] = useState(0);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -95,6 +97,16 @@ export default function ListingView() {
       setReviewLoading(false);
     }
   };
+  const m = detail?.metadata || {};
+  const imgs = useMemo(
+    () => [detail?.thumbnail, ...(Array.isArray(m.images) ? m.images : [])].filter(Boolean),
+    [detail, m]
+  );
+
+  useEffect(() => { setImgIdx(0); }, [imgs.length]);
+
+  const prevImg = () => imgs.length && setImgIdx((i) => (i - 1 + imgs.length) % imgs.length);
+  const nextImg = () => imgs.length && setImgIdx((i) => (i + 1) % imgs.length);
 
 
   const priceText = useMemo(() => {
@@ -304,18 +316,54 @@ export default function ListingView() {
             </div>
           </Space>
 
-          {detail.thumbnail && (
-            <div>
+          {imgs.length > 0 && (
+            <div style={{ position: 'relative' }}>
               <img
-                src={detail.thumbnail}
-                alt={detail.title}
-                style={{
-                  width: '100%',
-                  maxHeight: 360,
-                  objectFit: 'cover',
-                  borderRadius: 8,
-                }}
+                src={imgs[imgIdx]}
+                alt={`${detail.title}-${imgIdx}`}
+                style={{ width: '100%', maxHeight: 360, objectFit: 'cover', borderRadius: 8 }}
               />
+
+              {imgs.length > 1 && (
+                <>
+                  <button
+                    onClick={prevImg}
+                    aria-label="Previous"
+                    style={{
+                      position: 'absolute',
+                      left: 10,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'rgba(255,255,255,0.85)',
+                      border: '1px solid #ccc',
+                      borderRadius: '50%',
+                      width: 30,
+                      height: 30,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ‹
+                  </button>
+                  <button
+                    onClick={nextImg}
+                    aria-label="Next"
+                    style={{
+                      position: 'absolute',
+                      right: 10,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'rgba(255,255,255,0.85)',
+                      border: '1px solid #ccc',
+                      borderRadius: '50%',
+                      width: 30,
+                      height: 30,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    ›
+                  </button>
+                </>
+              )}
             </div>
           )}
 
