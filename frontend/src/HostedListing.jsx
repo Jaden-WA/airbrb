@@ -2,7 +2,7 @@ import { useMemo, useState, useEffect} from 'react';
 import { Button, Card, Space, Tag, Modal, message, DatePicker, Spin } from 'antd'; 
 import { useNavigate } from 'react-router-dom';
 import { apiCall } from './api/api.js';
-import './styles/hostedlisting.css';
+import styles from './styles/hostedlisting.module.css'; 
 import ProfitGraph from './ProfitGraph.jsx';
 
 export default function HostedListing() {
@@ -32,6 +32,7 @@ export default function HostedListing() {
       ))}
     </svg>
   );
+
   const listForUI = useMemo(() => {
     return mine.map((d) => {
       const reviews = Array.isArray(d.reviews) ? d.reviews : [];
@@ -156,33 +157,19 @@ export default function HostedListing() {
   };
 
   return (
-    <div className="page">
-      <div className="bar">
+    <div className={styles.page}>
+      <div className={styles.bar}>
         <Button onClick={() => navigate('/')}>&larr; Back</Button>
         <h2>My Hosted Listings</h2>
-        <Button
-          type="default"
-          onClick={() => navigate('/profit-graph')}
-          style={{ marginBottom: 16 }}
-        >
+        <Button type="default" onClick={() => navigate('/profit-graph')} style={{ marginBottom: 16 }}>
           View profit chart (last 30 days)
         </Button>
         <Button type="primary" onClick={() => navigate('/host/new')}>Create New</Button>
       </div>
 
-      <div className="grid" style={{ position: 'relative' }}>
+      <div className={styles.grid}>
         {loading && (
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'rgba(255,255,255,0.7)',
-              zIndex: 10,
-            }}
-          >
+          <div className={styles.overlay}>
             <Spin size="large" tip="Loading your listings..." />
           </div>
         )}
@@ -190,18 +177,13 @@ export default function HostedListing() {
         {listForUI.map((l) => (
           <Card
             key={l.id}
-            className="card"
-            loading={loading} 
+            className={styles.card}
+            loading={loading}
             cover={
               l.youtube ? (
-                <iframe
-                  className="thumb"
-                  src={l.youtube}
-                  title="YouTube"
-                  allow="autoplay; encrypted-media"
-                />
+                <iframe className={styles.thumb} src={l.youtube} title="YouTube" allow="autoplay; encrypted-media" />
               ) : (
-                <img className="thumb" src={l.thumbnail} alt={l.title} />
+                <img className={styles.thumb} src={l.thumbnail} alt={l.title} />
               )
             }
             actions={[
@@ -242,18 +224,16 @@ export default function HostedListing() {
             ]}
           >
             <Space direction="vertical" size={6}>
-              <div className="title">{l.title}</div>
-              <div className="meta">
+              <div className={styles.title}>{l.title}</div>
+              <div className={styles.meta}>
                 <Tag>{l.type}</Tag>
-                <span>
-                  {l.beds} beds · {l.bathrooms} baths
-                </span>
+                <span>{l.beds} beds · {l.bathrooms} baths</span>
               </div>
-              <div className="row">
+              <div className={styles.row}>
                 {ratingSvg(l.rating)}
-                <span className="reviews">{l.reviewsCount} reviews</span>
+                <span className={styles.reviews}>{l.reviewsCount} reviews</span>
               </div>
-              <div className="price">
+              <div className={styles.price}>
                 ${l.price} / night{' '}
                 {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}
                 <Button size="small" onClick={() => navigate(`/host/${l.id}/bookings`)}>
