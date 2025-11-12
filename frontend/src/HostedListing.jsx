@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect} from 'react';
-import { Button, Card, Space, Tag, Modal, message, DatePicker } from 'antd'; 
+import { Button, Card, Space, Tag, Modal, message, DatePicker, Spin } from 'antd'; 
 import { useNavigate } from 'react-router-dom';
 import { apiCall } from './api/api.js';
 import './styles/hostedlisting.css';
@@ -158,6 +158,7 @@ export default function HostedListing() {
   return (
     <div className="page">
       <div className="bar">
+        <Button onClick={() => navigate('/')}>&larr; Back</Button>
         <h2>My Hosted Listings</h2>
         <Button
           type="default"
@@ -169,22 +170,46 @@ export default function HostedListing() {
         <Button type="primary" onClick={() => navigate('/host/new')}>Create New</Button>
       </div>
 
-      <div className="grid">
+      <div className="grid" style={{ position: 'relative' }}>
+        {loading && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              background: 'rgba(255,255,255,0.7)',
+              zIndex: 10,
+            }}
+          >
+            <Spin size="large" tip="Loading your listings..." />
+          </div>
+        )}
+
         {listForUI.map((l) => (
           <Card
             key={l.id}
             className="card"
-            loading={loading}
+            loading={loading} 
             cover={
-              l.youtube
-                ? <iframe className="thumb" src={l.youtube} title="YouTube" allow="autoplay; encrypted-media" />
-                : <img className="thumb" src={l.thumbnail} alt={l.title} />
+              l.youtube ? (
+                <iframe
+                  className="thumb"
+                  src={l.youtube}
+                  title="YouTube"
+                  allow="autoplay; encrypted-media"
+                />
+              ) : (
+                <img className="thumb" src={l.thumbnail} alt={l.title} />
+              )
             }
             actions={[
-              <Button type="link"
+              <Button
+                type="link"
                 onClick={() => {
                   if (l.id != null) {
-                    navigate(`/host/${l.id}`); 
+                    navigate(`/host/${l.id}`);
                   } else {
                     message.error('This listing has no valid ID');
                   }
@@ -196,37 +221,42 @@ export default function HostedListing() {
               <Button type="link" danger onClick={() => onDelete(l.id)} key="del">
                 Delete
               </Button>,
-              l.published
-                ? <Button onClick={() => onUnpublish(l.id)} key="unpub">Unpublish</Button>
-                : <Button
-                    type="primary"
-                    onClick={() => {
-                      setSelectedListing(l);
-                      setShowModal(true);
-                      setAvailabilityRanges([]);
-                      setCurrentRange([]);
-                    }}
-                  >
-                    Publish
-                  </Button>,
+              l.published ? (
+                <Button onClick={() => onUnpublish(l.id)} key="unpub">
+                  Unpublish
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  onClick={() => {
+                    setSelectedListing(l);
+                    setShowModal(true);
+                    setAvailabilityRanges([]);
+                    setCurrentRange([]);
+                  }}
+                  key="pub"
+                >
+                  Publish
+                </Button>
+              ),
             ]}
           >
             <Space direction="vertical" size={6}>
               <div className="title">{l.title}</div>
               <div className="meta">
                 <Tag>{l.type}</Tag>
-                <span>{l.beds} beds · {l.bathrooms} baths</span>
+                <span>
+                  {l.beds} beds · {l.bathrooms} baths
+                </span>
               </div>
               <div className="row">
                 {ratingSvg(l.rating)}
                 <span className="reviews">{l.reviewsCount} reviews</span>
               </div>
               <div className="price">
-                ${l.price} / night {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}
-                <Button
-                  size="small"
-                  onClick={() => navigate(`/host/${l.id}/bookings`)}
-                >
+                ${l.price} / night{' '}
+                {l.published ? <Tag color="green">LIVE</Tag> : <Tag>draft</Tag>}
+                <Button size="small" onClick={() => navigate(`/host/${l.id}/bookings`)}>
                   Manage bookings
                 </Button>
               </div>
@@ -260,10 +290,7 @@ export default function HostedListing() {
         >
           <Space direction="vertical">
             <Space>
-              <RangePicker
-                value={currentRange}
-                onChange={(values) => setCurrentRange(values || [])}
-              />
+              <RangePicker value={currentRange} onChange={(values) => setCurrentRange(values || [])} />
               <Button
                 onClick={() => {
                   if (!currentRange || currentRange.length !== 2) {

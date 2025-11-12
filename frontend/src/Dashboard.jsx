@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Input, DatePicker, Select, Button, Row, Col, Card, Rate, Empty, Space, message } from 'antd';
+import { Input, DatePicker, Select, Button, Row, Col, Card, Rate, Empty, Space, message, Spin } from 'antd';
 import { apiCall } from './api/api.js';
 import './styles/dashboard.css';
 import { useNavigate } from 'react-router-dom';
@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState('q');
+  const [imgIdxById, setImgIdxById] = useState({});
   const token = localStorage.getItem('token') || null;
   const userEmail = localStorage.getItem('userEmail') || '';
 	const navigate = useNavigate();
@@ -290,71 +291,108 @@ export default function Dashboard() {
           <Button onClick={reset}>Clear filters</Button>
         </Space>
       </Card>
-
-      <Row gutter={[16, 16]}>
-        {filtered.length === 0 && !loading && (
-          <Col span={24}>
-            <Empty description="No listings available" />
-          </Col>
+      <div style={{ position: 'relative', minHeight: '200px' }}>
+        {loading && (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              background: 'rgba(255,255,255,0.7)',
+              zIndex: 10,
+            }}
+          >
+            <Spin size="large" tip="Loading listings..." />
+          </div>
         )}
 
-        {filtered.map((item) => {
-          const reviews = Array.isArray(item.reviews) ? item.reviews : [];
-          const avgRating = reviews.length
-            ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) /
-              reviews.length
-            : 0;
-
-          return (
-            <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
-              <Card
-                className="listing-card"
-                hoverable
-                cover={
-                  item.thumbnail && (
-                    <img
-                      src={item.thumbnail}
-                      alt={item.title}
-                      className="listing-thumb"
-                    />
-                  )
-                }
-                onClick={() => {
-                  if (item.id != null) {
-                    navigate(`/listing/${item.id}`);
-                  } else {
-                    message.error('This listing has no valid ID');
-                  }
-                }}
-              >
-                <Card.Meta title={item.title} description={item.city} />
-
-                <div className="dashboard-rating">
-                  {reviews.length ? (
-                    <Space>
-                      <Rate
-                        disabled
-                        allowHalf
-                        value={avgRating}
-                        style={{ fontSize: 14 }}
-                      />
-                      <span>
-                        {avgRating.toFixed(1)} ({reviews.length})
-                      </span>
-                    </Space>
-                  ) : (
-                    <span>No reviews yet</span>
-                  )}
-                </div>
-
-                <div className="dashboard-price">
-                  ${item.price} / night
-                </div>
-              </Card>
+        <Row gutter={[16, 16]}>
+          {filtered.length === 0 && !loading && (
+            <Col span={24}>
+              <Empty description="No listings available" />
             </Col>
-          );
-        })}
-      </Row>
+          )}
+
+          {filtered.map((item) => {
+            const reviews = Array.isArray(item.reviews) ? item.reviews : [];
+            const avgRating = reviews.length
+              ? reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length
+              : 0;
+
+            const imgs = [
+              item.thumbnail,
+              ...(Array.isArray(item.metadata?.images) ? item.metadata.images : []),
+            ].filter(Boolean);
+            const idx = imgIdxById[item.id] ?? 0;
+            const src = imgs[idx] || item.thumbnail || '';
+
+            const prev = (e) => {
+              e.stopPropagation();
+              if (imgs.length > 1) {
+                setImgIdxById((m) => ({
+                  ...m,
+                  [item.id]: (idx - 1 + imgs.length) % imgs.length,
+                }));
+              }
+            };
+            const next = (e) => {
+              e.stopPropagation();
+              if (imgs.length > 1) {
+                setImgIdxById((m) => ({
+                  ...m,
+                  [item.id]: (idx + 1) % imgs.length,
+                }));
+              }
+            };
+
+            return (
+              <Col xs={24} sm={12} md={8} lg={6} key={item.id}>
+                <Card
+                  className="listing-card"
+                  hoverable
+                  cover={
+                    <div className="listing-cover">
+                      <img src={src} alt={item.title} className="listing-thumb" />
+                      {imgs.length > 1 && (
+                        <>
+                          <button className="cover-nav left" onClick={prev}>‹</button>
+                          <button className="cover-nav right" onClick={next}>›</button>
+                        </>
+                      )}
+                    </div>
+                  }
+                  onClick={() => {
+                    if (item.id != null) {
+                      navigate(`/listing/${item.id}`);
+                    } else {
+                      message.error('This listing has no valid ID');
+                    }
+                  }}
+                >
+                  <Card.Meta title={item.title} description={item.city} />
+
+                  <div className="dashboard-rating">
+                    {reviews.length ? (
+                      <Space>
+                        <Rate disabled allowHalf value={avgRating} style={{ fontSize: 14 }} />
+                        <span>
+                          {avgRating.toFixed(1)} ({reviews.length})
+                        </span>
+                      </Space>
+                    ) : (
+                      <span>No reviews yet</span>
+                    )}
+                  </div>
+
+                  <div className="dashboard-price">${item.price} / night</div>
+                </Card>
+              </Col>
+            );
+          })}
+        </Row>
+      </div>
     </div>
   );
 }
