@@ -132,11 +132,11 @@ export default function ListingEdit() {
       availability: oldAvailability.length
         ? oldAvailability
         : [
-            {
-              start: new Date().toISOString(),
-              end: new Date(new Date().getFullYear() + 3, 11, 31).toISOString(),
-            },
-          ],
+          {
+            start: new Date().toISOString(),
+            end: new Date(new Date().getFullYear() + 3, 11, 31).toISOString(),
+          },
+        ],
       metadata: {
         type: values.type || '',
         bathrooms: Number(values.bathrooms) || 0,

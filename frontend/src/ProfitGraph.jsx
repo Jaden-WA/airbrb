@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
 import { Line } from '@ant-design/charts';
-import { useNavigate } from 'react-router-dom';
-import { Button, Card, Spin } from 'antd';
+import { useNavigate, useEffect, useState } from 'react-router-dom';
+import { Button } from 'antd';
 import { apiCall } from './api/api.js';
 
 export default function ProfitGraph() {

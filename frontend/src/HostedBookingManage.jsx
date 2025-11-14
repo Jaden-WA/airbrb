@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Table, Button, Tag, Space, Statistic, message, Spin } from 'antd';
 import { apiCall } from './api/api.js';
@@ -53,13 +53,13 @@ export default function HostedBookingManage() {
           : 'Booking request declined'
       );
 
-			setBookings((prev) =>
-				prev.map((booking) =>
-					booking.id === bookingId
-						? { ...booking, status: action === 'accept' ? 'accepted' : 'declined' }
-						: booking
-				)
-			);
+      setBookings((prev) =>
+        prev.map((booking) =>
+          booking.id === bookingId
+            ? { ...booking, status: action === 'accept' ? 'accepted' : 'declined' }
+            : booking
+        )
+      );
     } catch (e) {
       message.error(e.message || 'Failed to update booking status');
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Space, Tag, Rate, Spin, Button, message, DatePicker, Input } from 'antd';
 import { apiCall } from './api/api';
@@ -126,7 +126,9 @@ export default function ListingView() {
           }
         }
       }
-    } catch (e) {}
+    } catch (_err) {
+      message.error(_err);
+    }
     return `$${nightly} / night`;
   }, [detail]);
 
@@ -136,8 +138,8 @@ export default function ListingView() {
       Array.isArray(detail.availability)
         ? detail.availability
         : Array.isArray(detail.metadata?.availability)
-        ? detail.metadata.availability
-        : [];
+          ? detail.metadata.availability
+          : [];
 
     return src
       .map((r) => {
@@ -277,7 +279,7 @@ export default function ListingView() {
 
   const md = detail.metadata || {};
   const reviews = Array.isArray(detail.reviews) ? detail.reviews : [];
-	const avgRating =
+  const avgRating =
 		reviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / reviews.length || 0;
 
   const addressText = detail.address || '';
@@ -410,8 +412,8 @@ export default function ListingView() {
                       <Tag
                         color={
                           b.status === 'accepted' ? 'green'
-                          : b.status === 'pending' ? 'gold'
-                          : 'red'
+                            : b.status === 'pending' ? 'gold'
+                              : 'red'
                         }
                       >
                         {b.status}

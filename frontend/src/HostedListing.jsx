@@ -3,7 +3,6 @@ import { Button, Card, Space, Tag, Modal, message, DatePicker, Spin } from 'antd
 import { useNavigate } from 'react-router-dom';
 import { apiCall } from './api/api.js';
 import styles from './styles/hostedlisting.module.css'; 
-import ProfitGraph from './ProfitGraph.jsx';
 
 export default function HostedListing() {
   const { RangePicker } = DatePicker;

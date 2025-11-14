@@ -1,4 +1,3 @@
-import React from 'react';
 import { Form, Input, Button, message } from 'antd';
 import styles from './styles/register.module.css'; 
 import { apiCall } from './api/api.js';

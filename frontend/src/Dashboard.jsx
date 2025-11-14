@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Input, DatePicker, Select, Button, Row, Col, Card, Rate, Empty, Space, message, Spin } from 'antd';
 import { apiCall } from './api/api.js';
 import styles from './styles/dashboard.module.css'; 
@@ -22,12 +22,13 @@ export default function Dashboard() {
   const [imgIdxById, setImgIdxById] = useState({});
   const token = localStorage.getItem('token') || null;
   const userEmail = localStorage.getItem('userEmail') || '';
-	const navigate = useNavigate();
+  const navigate = useNavigate();
 
-	const onLogout = async () => {
+  const onLogout = async () => {
     try {
       await apiCall('user/auth/logout', 'POST', null, token);
     } catch (e) {
+      message.error(e.message);
     } finally {
       localStorage.removeItem('token');
       localStorage.removeItem('userName');
@@ -84,17 +85,17 @@ export default function Dashboard() {
     fetchListings();
   }, [token]);
 
-	useEffect(() => {
-		if (!token) return;
-		const fetchBookings = async () => {
-			try {
-				const res = await apiCall('bookings', 'GET', null, token);
-				setBookings(Array.isArray(res.bookings) ? res.bookings : res);
-			} catch (e) {
-			}
-		};
-		fetchBookings();
-	}, [token]);
+  useEffect(() => {
+    if (!token) return;
+    const fetchBookings = async () => {
+      try {
+        const res = await apiCall('bookings', 'GET', null, token);
+        setBookings(Array.isArray(res.bookings) ? res.bookings : res);
+      } catch (e) {
+      }
+    };
+    fetchBookings();
+  }, [token]);
 
   const handleDateChange = (values) => {
     setDateRange(values);
@@ -103,43 +104,43 @@ export default function Dashboard() {
     }
   };
 	
-	const prioritySet = useMemo(() => {
-		const s = new Set();
-		bookings.forEach(b => {
-			if (b.status === 'accepted' || b.status === 'pending') s.add(b.listingId);
-		});
-		return s;
-	}, [bookings]);
+  const prioritySet = useMemo(() => {
+    const s = new Set();
+    bookings.forEach(b => {
+      if (b.status === 'accepted' || b.status === 'pending') s.add(b.listingId);
+    });
+    return s;
+  }, [bookings]);
 
-	const filtered = useMemo(() => {
-		let arr = [...listings];
+  const filtered = useMemo(() => {
+    let arr = [...listings];
 
-		if (filter === 'q' && q.trim()) {
-			const words = q.trim().toLowerCase().split(/\s+/);
-			arr = arr.filter(l => {
-				const title = (l.title || '').toLowerCase();
-				const city  = (l.address?.city || l.city || '').toLowerCase();
-				return words.every(w => title.includes(w) || city.includes(w));
-			});
-		}
+    if (filter === 'q' && q.trim()) {
+      const words = q.trim().toLowerCase().split(/\s+/);
+      arr = arr.filter(l => {
+        const title = (l.title || '').toLowerCase();
+        const city  = (l.address?.city || l.city || '').toLowerCase();
+        return words.every(w => title.includes(w) || city.includes(w));
+      });
+    }
 
-		if (filter === 'beds') {
-			arr = arr.filter(l => {
-				const beds = Number(l.bedrooms ?? l.metadata?.bedrooms ?? 0);
-				if (bedMin && beds < bedMin) return false;
-				if (bedMax && beds > bedMax) return false;
-				return true;
-			});
-		}
+    if (filter === 'beds') {
+      arr = arr.filter(l => {
+        const beds = Number(l.bedrooms ?? l.metadata?.bedrooms ?? 0);
+        if (bedMin && beds < bedMin) return false;
+        if (bedMax && beds > bedMax) return false;
+        return true;
+      });
+    }
 
-		if (filter === 'price') {
-			arr = arr.filter(l => {
-				const price = Number(l.price ?? l.metadata?.price ?? 0);
-				if (priceMin && price < priceMin) return false;
-				if (priceMax && price > priceMax) return false;
-				return true;
-			});
-		}
+    if (filter === 'price') {
+      arr = arr.filter(l => {
+        const price = Number(l.price ?? l.metadata?.price ?? 0);
+        if (priceMin && price < priceMin) return false;
+        if (priceMax && price > priceMax) return false;
+        return true;
+      });
+    }
 
     if (filter === 'date' && dateRange?.length === 2) {
       const [start, end] = dateRange;
@@ -156,24 +157,24 @@ export default function Dashboard() {
       });
     }
 
-		if (filter === 'rating' && ratingOrder) {
-			arr.sort((a, b) => {
-				const ra = Number(a.rating ?? a.avgRating ?? 0);
-				const rb = Number(b.rating ?? b.avgRating ?? 0);
-				return ratingOrder === 'desc' ? rb - ra : ra - rb;
-			});
-			return arr;
-		}
+    if (filter === 'rating' && ratingOrder) {
+      arr.sort((a, b) => {
+        const ra = Number(a.rating ?? a.avgRating ?? 0);
+        const rb = Number(b.rating ?? b.avgRating ?? 0);
+        return ratingOrder === 'desc' ? rb - ra : ra - rb;
+      });
+      return arr;
+    }
 
-		arr.sort((a, b) => {
-			const pa = prioritySet.has(a.id) ? 1 : 0;
-			const pb = prioritySet.has(b.id) ? 1 : 0;
-			if (pa !== pb) return pb - pa;
-			return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
-		});
+    arr.sort((a, b) => {
+      const pa = prioritySet.has(a.id) ? 1 : 0;
+      const pb = prioritySet.has(b.id) ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' });
+    });
 
-		return arr;
-	}, [listings, q, bedMin, bedMax, priceMin, priceMax, dateRange, ratingOrder, filter, prioritySet]);
+    return arr;
+  }, [listings, q, bedMin, bedMax, priceMin, priceMax, dateRange, ratingOrder, filter, prioritySet]);
 
   const reset = () => {
     setQ(''); setBedMin(); setBedMax();
@@ -240,29 +241,29 @@ export default function Dashboard() {
               <Space>
                 <RangePicker onChange={handleDateChange} />
                 <Button
-                onClick={() => {
-                  if (!dateRange || dateRange.length !== 2) {
-                    message.warning('Please select a date range');
-                    return;
-                  }
-                  const [start, end] = dateRange;
-                  if (!start || !end) {
-                    message.warning('Please select a date range');
-                    return;
-                  }
-                  localStorage.setItem(
-                    'searchRange',
-                    JSON.stringify({
-                      start: start.toISOString(),
-                      end: end.toISOString(),
-                    })
-                  );
+                  onClick={() => {
+                    if (!dateRange || dateRange.length !== 2) {
+                      message.warning('Please select a date range');
+                      return;
+                    }
+                    const [start, end] = dateRange;
+                    if (!start || !end) {
+                      message.warning('Please select a date range');
+                      return;
+                    }
+                    localStorage.setItem(
+                      'searchRange',
+                      JSON.stringify({
+                        start: start.toISOString(),
+                        end: end.toISOString(),
+                      })
+                    );
 
-                  setFilter('date');
-                }}
-              >
+                    setFilter('date');
+                  }}
+                >
                 Search
-              </Button>
+                </Button>
               </Space>
             </Col>
             <Col span={12}>
