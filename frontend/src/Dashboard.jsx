@@ -185,16 +185,18 @@ export default function Dashboard() {
   return (
     <div className={styles['dashboard-container']}>
       <div className={styles['dashboard-header']}>
-        <h2 className={styles['dashboard-title']}>Explore stays</h2>
-        {token && (
-          <Button
-            type="primary"
-            onClick={() => navigate('/host')}
-            style={{ marginLeft: 'auto', marginTop: '10px' }}
-          >
-            Go to My Hosted Listings
-          </Button>
-        )}
+        <div className={styles['header-main']}>
+          <h2 className={styles['dashboard-title']}>Explore stays</h2>
+          {token && (
+            <Button
+              type="primary"
+              onClick={() => navigate('/host')}
+              className={styles['host-btn']}
+            >
+              Go to My Hosted Listings
+            </Button>
+          )}
+        </div>
         <AuthBar />
       </div>
 
