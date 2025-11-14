@@ -7,6 +7,26 @@ import { useNavigate } from 'react-router-dom';
 const { RangePicker } = DatePicker;
 const { Search } = Input;
 
+function AuthBar({ token, userEmail, onLogout, navigate }) {
+  return (
+    <div className={styles['auth-bar']}>
+      {token ? (
+        <Space>
+          <span>Hi, {userEmail}</span>
+          <Button onClick={onLogout}>Logout</Button>
+        </Space>
+      ) : (
+        <Space>
+          <span>Not Logged IN</span>
+          <Button type="primary" onClick={() => navigate('/login')}>
+            Login
+          </Button>
+        </Space>
+      )}
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const [q, setQ] = useState('');
   const [bedMin, setBedMin] = useState();
@@ -37,22 +57,6 @@ export default function Dashboard() {
       navigate('/');          
     }
   };
-
-  const AuthBar = () => (
-    <div className={styles['auth-bar']}>
-      {token ? (
-        <Space>
-          <span>Hi, {userEmail}</span>
-          <Button onClick={onLogout}>Logout</Button>
-        </Space>
-      ) : (
-        <Space>
-          <span>Not Logged IN</span>
-          <Button type="primary" onClick={() => navigate('/login')}>Login</Button>
-        </Space>
-      )}
-    </div>
-  );
 
   useEffect(() => {
     const fetchListings = async () => {
@@ -92,6 +96,7 @@ export default function Dashboard() {
         const res = await apiCall('bookings', 'GET', null, token);
         setBookings(Array.isArray(res.bookings) ? res.bookings : res);
       } catch (e) {
+        message.error(e.message || 'Failed to load bookings');
       }
     };
     fetchBookings();
@@ -198,7 +203,12 @@ export default function Dashboard() {
             </Button>
           )}
         </div>
-        <AuthBar />
+        <AuthBar
+          token={token}
+          userEmail={userEmail}
+          onLogout={onLogout}
+          navigate={navigate}
+        />
       </div>
 
       <Card className={styles['dashboard-filter']}>
