@@ -29,6 +29,14 @@ export default function Login() {
 
   return (
     <div className={styles['login-container']}>
+      <Button
+        type="default"
+        onClick={() => navigate('/')}
+        className={styles.backBtn}
+      >
+        ← Back
+      </Button>
+
       <h2 className={styles['login-title']}>Login</h2>
 
       <Form
@@ -46,7 +54,11 @@ export default function Login() {
             { type: 'email', message: 'Please enter a valid email' },
           ]}
         >
-          <Input prefix={<UserOutlined />} placeholder="email@example.com" />
+          <Input
+            prefix={<UserOutlined />}
+            placeholder="email@example.com"
+            onPressEnter={() => form.submit()}  
+          />
         </Form.Item>
 
         <Form.Item
@@ -54,7 +66,11 @@ export default function Login() {
           name="password"
           rules={[{ required: false, message: 'Please input your Password!' }]}
         >
-          <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+          <Input.Password
+            prefix={<LockOutlined />}
+            placeholder="Password"
+            onPressEnter={() => form.submit()}  
+          />
         </Form.Item>
 
         <Form.Item>

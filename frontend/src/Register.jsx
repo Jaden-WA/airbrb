@@ -33,7 +33,10 @@ export default function Register() {
           name="name"
           rules={[{ required: true, message: 'Please enter your name' }]}
         >
-          <Input placeholder="Your name" />
+          <Input
+            placeholder="Your name"
+            onPressEnter={() => form.submit()}     
+          />
         </Form.Item>
 
         <Form.Item
@@ -44,7 +47,10 @@ export default function Register() {
             { type: 'email', message: 'Please enter a valid email' },
           ]}
         >
-          <Input placeholder="email@example.com" />
+          <Input
+            placeholder="email@example.com"
+            onPressEnter={() => form.submit()}   
+          />
         </Form.Item>
 
         <Form.Item
@@ -53,7 +59,10 @@ export default function Register() {
           rules={[{ required: true, message: 'Please enter your password' }]}
           hasFeedback
         >
-          <Input.Password placeholder="Password" />
+          <Input.Password
+            placeholder="Password"
+            onPressEnter={() => form.submit()}   
+          />
         </Form.Item>
 
         <Form.Item
@@ -72,12 +81,23 @@ export default function Register() {
             }),
           ]}
         >
-          <Input.Password placeholder="Re-enter password" />
+          <Input.Password
+            placeholder="Re-enter password"
+            onPressEnter={() => form.submit()}     
+          />
         </Form.Item>
 
         <Form.Item>
           <Button type="primary" htmlType="submit" block>
             Register
+          </Button>
+
+          <Button
+            style={{ marginTop: 8 }}
+            block
+            onClick={() => navigate('/login')}
+          >
+            Back to login
           </Button>
         </Form.Item>
       </Form>

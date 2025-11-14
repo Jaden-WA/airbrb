@@ -106,16 +106,22 @@ export default function ProfitGraph() {
     data: chartData,
     xField: 'day',
     yField: 'value',
-    height: 360,
-    padding: [64, 40, 40, 60],
-    axis: {
-      x: {
-        title: 'Days ago (30 → 0)'
+    autoFit: true,
+    height: 320,
+    padding: 'auto',
+
+    xAxis: {
+      title: { text: 'Days ago (30 → 0)' },
+      label: {
+        autoHide: true,   
+        autoRotate: false,
+        style: { fontSize: 10 },
       },
-      y: {
-        title: 'Profit ($)'
-      }
     },
+    yAxis: {
+      title: { text: 'Profit ($)' },
+    },
+
     point: {
       size: 5,
       shape: 'diamond',
@@ -125,6 +131,7 @@ export default function ProfitGraph() {
         lineWidth: 2,
       },
     },
+    smooth: true,
   };
 
   return (

@@ -21,3 +21,11 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.backRow {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto 8px auto;
+  display: flex;
+  justify-content: flex-start;
+}
