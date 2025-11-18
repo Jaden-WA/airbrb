@@ -14,6 +14,7 @@ export default function ListingCreate() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [urlText, setUrlText] = useState('');
 
+  // images validation
   const appendImages = (arr) => {
     const cleaned = arr.map((s) => String(s).trim()).filter(Boolean);
     setImages((prev) => {
@@ -25,6 +26,7 @@ export default function ListingCreate() {
     });
   };
 
+  // images upload
   const handleGalleryUpload = (file) => {
     const reader = new FileReader();
     reader.onload = () => {

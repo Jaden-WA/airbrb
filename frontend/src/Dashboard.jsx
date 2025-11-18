@@ -44,6 +44,7 @@ export default function Dashboard() {
   const userEmail = localStorage.getItem('userEmail') || '';
   const navigate = useNavigate();
 
+  // Fetch listings and bookings on component mount
   const onLogout = async () => {
     try {
       await apiCall('user/auth/logout', 'POST', null, token);
@@ -192,7 +193,7 @@ export default function Dashboard() {
     <div className={styles['dashboard-container']}>
       <div className={styles['dashboard-header']}>
         <div className={styles['header-main']}>
-          <h2 className={styles['dashboard-title']}>Explore stays</h2>
+          <h2 className={styles['dashboard-title']}>AirBrB</h2>
           {token && (
             <Button
               type="primary"
@@ -202,13 +203,13 @@ export default function Dashboard() {
               Go to My Hosted Listings
             </Button>
           )}
-        </div>
-        <AuthBar
+         <AuthBar
           token={token}
           userEmail={userEmail}
           onLogout={onLogout}
           navigate={navigate}
-        />
+          /> 
+        </div>
       </div>
 
       <Card className={styles['dashboard-filter']}>

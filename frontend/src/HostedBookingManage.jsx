@@ -38,6 +38,7 @@ export default function HostedBookingManage() {
     load();
   }, [id, token]);
 
+  // update booking status
   const handleUpdateStatus = async (bookingId, action) => {
     try {
       const path =
@@ -65,6 +66,7 @@ export default function HostedBookingManage() {
     }
   };
 
+  // calculate online days, booked days and profit
   const { onlineDays, bookedDaysThisYear, profitThisYear } = useMemo(() => {
     if (!listing) { return { onlineDays: 0, bookedDaysThisYear: 0, profitThisYear: 0}; }
 

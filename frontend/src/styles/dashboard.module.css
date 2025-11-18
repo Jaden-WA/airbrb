@@ -22,12 +22,15 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  justify-content: space-between;
 }
 
 .dashboard-title {
-  margin: 0;
-  font-size: 24px;
+  font-family: "Poppins", "Segoe UI", sans-serif;
+  font-size: 20px;
   font-weight: 700;
+  letter-spacing: 1px;
+  color: #d87e9c; 
 }
 
 .host-btn {

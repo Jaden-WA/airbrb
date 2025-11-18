@@ -160,7 +160,7 @@ export default function HostedListing() {
       <div className={styles.bar}>
         <Button onClick={() => navigate('/')}>&larr; Back</Button>
         <h2>My Hosted Listings</h2>
-        <Button type="default" onClick={() => navigate('/profit-graph')} style={{ marginBottom: 16 }}>
+        <Button type="default" onClick={() => navigate('/profit-graph')}>
           View profit chart (last 30 days)
         </Button>
         <Button type="primary" onClick={() => navigate('/host/new')}>Create New</Button>

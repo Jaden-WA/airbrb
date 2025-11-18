@@ -79,8 +79,10 @@ export default function ListingView() {
         'PUT',
         {
           review: {
+            user: localStorage.getItem('userEmail'),
             rating: reviewRating,
             comment: reviewComment.trim(),
+            postedAt: new Date().toISOString(),
           },
         },
         token
@@ -97,6 +99,7 @@ export default function ListingView() {
       setReviewLoading(false);
     }
   };
+  
   const m = detail?.metadata || {};
   const imgs = useMemo(
     () => [detail?.thumbnail, ...(Array.isArray(m.images) ? m.images : [])].filter(Boolean),
@@ -370,6 +373,21 @@ export default function ListingView() {
             </div>
           )}
         </Space>
+        {reviews.map((r, i) => (
+          <Card key={i} style={{ marginTop: 8 }}>
+            <div style={{ fontWeight: 600 }}>
+              {r.user}
+            </div>
+
+            <Rate disabled value={r.rating} />
+
+            <p>{r.comment}</p>
+
+            <small style={{ color: '#888' }}>
+              {new Date(r.postedAt).toLocaleDateString()}
+            </small>
+          </Card>
+        ))}
 
         {localStorage.getItem('token') && (
           <div className={styles.booking}>
